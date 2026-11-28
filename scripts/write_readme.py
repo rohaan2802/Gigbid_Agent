@@ -13,7 +13,7 @@ for item in manifest:
         f"*{item['caption']}*\n"
     )
 
-readme = f'''<div align="center">
+readme = fr'''<div align="center">
 
 # GigBid
 
@@ -39,8 +39,10 @@ readme = f'''<div align="center">
 |------|------|
 | Live app (Render) | [https://gigbid-agent.onrender.com](https://gigbid-agent.onrender.com) |
 | Repository | [https://github.com/rohaan2802/Gigbid_Agent](https://github.com/rohaan2802/Gigbid_Agent) |
-| GitHub Pages | [https://rohaan2802.github.io/Gigbid_Agent/](https://rohaan2802.github.io/Gigbid_Agent/) |
+| GitHub Pages (this README site) | [https://rohaan2802.github.io/Gigbid_Agent/](https://rohaan2802.github.io/Gigbid_Agent/) |
 | Demo video (release) | [https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1) |
+
+> **Cold start:** Render free tier may sleep. First open can take ~30–60s; then login → Inbox.
 
 ---
 
@@ -48,32 +50,81 @@ readme = f'''<div align="center">
 
 1. [Live Links](#live-links)
 2. [Overview](#overview)
-3. [What's Inside](#whats-inside)
-4. [Project Breakdown](#project-breakdown)
-5. [Folder Structure](#folder-structure)
-6. [Setup](#setup)
-7. [Demo](#demo)
-8. [Results](#results)
-9. [Limitations](#limitations)
-10. [Screenshots](#screenshots)
-11. [About the Author](#about-the-author)
+3. [Problem & design goals](#problem--design-goals)
+4. [Architecture](#architecture)
+5. [What's Inside](#whats-inside)
+6. [Project Breakdown](#project-breakdown)
+7. [Product surfaces (UI)](#product-surfaces-ui)
+8. [Extension X3 — Portfolio MCP](#extension-x3--portfolio-mcp)
+9. [Marketplace modes](#marketplace-modes)
+10. [Safety & evaluation](#safety--evaluation)
+11. [Folder Structure](#folder-structure)
+12. [Setup](#setup)
+13. [Demo](#demo)
+14. [Results](#results)
+15. [Documentation map](#documentation-map)
+16. [Limitations](#limitations)
+17. [Screenshots](#screenshots)
+18. [About the Author](#about-the-author)
 
 ---
 
 ## Overview
 
-GigBid is a full-stack bidding copilot for freelance marketplaces. It triages jobs (fit + risk), retrieves portfolio evidence with hybrid RAG, drafts a proposal, verifies claims, runs a bounded critic, and **interrupts for human approval** before Connects spend or client messages.
+GigBid is a full-stack bidding copilot for freelance marketplaces. It triages jobs (fit + risk), retrieves portfolio evidence with hybrid RAG, drafts a proposal, verifies claims against retrieved snippets, runs a bounded critic, and **interrupts for human approval** before Connects spend or client messages.
 
-**Signature extension X3:** enter a GitHub username → public repos + README excerpts become draft case studies under `data/personas/_github/<user>/` and feed retrieval. Import **reads** GitHub; it does **not** push to your repos. Settings shows the server `saved_to` path after import.
+The agent is deliberately **not** fully autonomous: every outbound action (proposal send, Connects) requires an Approve click in Studio or Messages. Dry-run is the default write mode so demos never invent a live marketplace charge.
+
+**Signature extension X3:** enter a GitHub username → public repos + README excerpts become draft case studies under `data/personas/_github/<user>/` and feed retrieval. Import **reads** GitHub; it does **not** push to your repos. Settings shows the server `saved_to` path after import (e.g. `/app/data/personas/_github/rohaan2802` on Render).
 
 | | |
 |--|--|
-| **Inputs** | GigSim jobs (or Upwork demo connector), persona corpus, optional GitHub login, Settings budgets/autonomy |
-| **Methods** | LangGraph bid graph, MCP tools, `v2_hybrid` RAG, claim verifier, dry-run marketplace writes |
-| **Outputs** | Studio drafts, pipeline cards, messages, analytics, X3 case studies, R&D HTML/PDF |
-| **Verification** | `evals/results/demo_eval.json` (n=220, scam/injection block 1.0); pytest + Playwright (`docs/TEST_CATALOG.md`) |
+| **Course** | AI-4016 · FAST-NUCES · Student ID **i222327** |
+| **Inputs** | GigSim jobs (~220 seeded, including scam/injection plants), persona folders, optional GitHub username, Settings (budgets / autonomy / LLM) |
+| **Methods** | LangGraph bid graph, MCP tools, `v2_hybrid` RAG, claim verifier, marketplace port, dry-run writes |
+| **Outputs** | Studio drafts, pipeline cards, message threads, analytics, X3 case studies, R&D HTML/PDF |
+| **Verification** | `evals/results/demo_eval.json` (n=220, scam/injection block **1.0**); pytest + Playwright (`docs/TEST_CATALOG.md`) |
 
-Open the IDE project file **`GigBid.code-workspace`** to browse API, web, agents, MCP, and docs together.
+Open **`GigBid.code-workspace`** in Cursor/VS Code to browse API, web, agents, MCP, and docs together.
+
+---
+
+## Problem & design goals
+
+Freelance bidding is slow and risky: freelancers skim dozens of posts, miss scam patterns, and draft proposals that overclaim skills. GigBid targets that loop with three constraints:
+
+1. **Evidence-grounded drafts** — Writer claims are checked against retrieved persona / X3 snippets; the system should not treat invented experience as ground truth.
+2. **Risk before spend** — Risk Assessor flags off-platform payment, unpaid trials, crypto requests, prompt-injection plants, etc., before Connects are “spent” (dry-run in demo).
+3. **Human-in-the-loop** — LangGraph **interrupt** until Approve / Reject. Login-first UI; session restores on reload; logout returns to sign-in.
+
+---
+
+## Architecture
+
+High-level data path (see also [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)):
+
+```
+Reviewer UI (React / Vite)
+        │
+        ▼
+   GigBid API (FastAPI)  — auth, jobs, runs, approvals, ui_bridge, X3
+        │
+        ├── LangGraph bid_graph
+        │         ├── parallel: Job Analyst | Risk | Fit
+        │         ├── pricing → Writer → claim verify → Critic (≤2)
+        │         ├── compliance → interrupt(approval)
+        │         └── memory store + promotion rules
+        ├── RAG (persona corpus → BM25 + dense / v2_hybrid)
+        ├── MCP tools (portfolio X3 / marketplace / workspace)
+        └── MarketplacePort → GigSim | UpworkDemoAdapter | live stub
+                    │
+                    ▼
+              GigSim (~220 jobs + Connects)
+```
+
+**Bid graph (ordered):** Scout hydrates the job → parallel Risk / Fit / Analyst → bid/skip/review decision → Pricing → Writer → claim verification → Critic (max 2 loops) → Compliance → **HITL interrupt** → dry-run marketplace write on Approve.
+
+Checkpointer defaults to in-memory (`MemorySaver`); set `CHECKPOINT_BACKEND=sqlite` for a more durable local demo.
 
 ---
 
@@ -81,74 +132,165 @@ Open the IDE project file **`GigBid.code-workspace`** to browse API, web, agents
 
 | Area | Path | Contents |
 |------|------|----------|
-| API | `apps/api` | Auth, jobs, runs, approvals, ui_bridge, X3 |
-| Web | `apps/web` | React/Vite login-first UI |
-| Agents | `agent/` | LangGraph, adapters, memory |
-| MCP | `mcp_servers/` | Portfolio X3, marketplace, workspace |
-| Simulator | `gigsim/` | ~220 seeded jobs + connects |
-| Docs / R&D | `docs/` | Architecture, playbook, RND HTML/PDF |
-| Pages | `index.html` + `assets/` | Recruiter site + **same 24 figures** |
-| IDE | `GigBid.code-workspace` | VS Code / Cursor multi-root style entry |
+| API | `apps/api` | Auth, jobs, runs, approvals, `ui_bridge` demo seeds, X3 endpoints, Settings |
+| Web | `apps/web` | React/Vite login-first UI: Inbox, Studio, Pipeline, Messages, Analytics, Settings |
+| Agents | `agent/` | LangGraph graphs, adapters, memory / promotion |
+| MCP | `mcp_servers/` | Portfolio X3, marketplace, workspace tools (same repo — no separate MCP package) |
+| Simulator | `gigsim/` | ~220 seeded jobs + Connects economy |
+| RAG | `rag/` | Ingest + hybrid retrieval (`v2_hybrid`) |
+| Evals | `evals/` | Plants + offline `demo_eval.json` |
+| Personas | `data/personas/` | Built-in personas; `_github/<user>/` after X3 |
+| Docs / R&D | `docs/` | Architecture, playbook, test catalog, RND HTML/PDF |
+| Pages | `index.html` + `assets/` | Recruiter GitHub Pages + **same 24 figures** |
+| IDE | `GigBid.code-workspace` | Multi-folder entry for Cursor / VS Code |
 | Tests | `tests/` + web e2e | Unit / integration / demo / Playwright |
 
 ---
 
 ## Project Breakdown
 
-1. **Bid graph (HITL)** — Scout loads the job; Risk, Fit, and Job Analyst run mostly in parallel; hybrid RAG (`v2_hybrid`) pulls persona / X3 case studies; Writer drafts; claim verifier checks snippets; Critic loops are bounded; LangGraph **interrupts** until Approve / Reject in Studio. No Connects spend or client message without that click.
-2. **Marketplace port** — `get_marketplace()` defaults to GigSim. Settings → Connect demo switches to `UpworkDemoAdapter` (same underlying jobs, Upwork-style labels, writes forced dry-run). Live OAuth stays a stub and is **not** claimed as production Upwork.
-3. **Portfolio MCP (X3)** — Same repo: `python -m mcp_servers.portfolio.server`. Tool `github_to_case_studies` imports public repos + README excerpts into `data/personas/_github/<user>/case_studies/` (+ JSON index), then ingests for RAG. Settings UI shows `saved_to` (e.g. `/app/data/personas/_github/rohaan2802` on Render). Import never pushes back to GitHub.
-4. **Product surfaces** — Inbox triage → Job detail + Studio → Pipeline (multi-card seed) → Messages (interview slots) → Analytics (rates / Connects) → Settings (LLM, memory, MCP blurb, Reset demo). Session persists across reload; logout returns to login-first.
-5. **Safety + evals** — Planted scam / unpaid-trial / off-platform and prompt-injection jobs; offline `demo_eval.json` reports scam_block_rate and injection_block_rate = **1.0** (n=220). Borderline social-engineering still needs a human.
-6. **Deploy** — Docker on Render; auto-deploy from `main`. X3 files live on container disk (ephemeral on free tier), not in git.
+1. **Bid graph (HITL)** — Scout → parallel risk/fit/analysis → hybrid RAG → Writer → claim verifier → bounded Critic → LangGraph **interrupt** until Approve / Reject in Studio. No Connects spend or client message without that click.
+2. **Marketplace port** — `get_marketplace()` defaults to GigSim. Settings → Connect demo switches to `UpworkDemoAdapter` (same jobs, Upwork-style labels, writes forced dry-run). Live OAuth remains a stub — **not** claimed as production Upwork.
+3. **Portfolio MCP (X3)** — `python -m mcp_servers.portfolio.server`. Tool `github_to_case_studies` writes `case_studies/*.md` + `case_studies.json`, then ingests for RAG. Settings shows `saved_to`. Never pushes back to GitHub.
+4. **Product surfaces** — Inbox triage → Job detail + Studio → Pipeline (multi-card seed) → Messages (interview slots) → Analytics → Settings (LLM, memory, MCP install blurb, Reset demo).
+5. **Safety + evals** — Planted scam / unpaid-trial / off-platform and prompt-injection jobs; offline block rates = **1.0** (n=220). Borderline social-engineering still needs a human.
+6. **Deploy** — Docker on Render ([live app](https://gigbid-agent.onrender.com)); auto-deploy from `main`. X3 files live on container disk (ephemeral on free tier), not in git.
+
+---
+
+## Product surfaces (UI)
+
+| Screen | What a reviewer should notice |
+|--------|-------------------------------|
+| **Login** | Gate before any job data; session cached in `localStorage`; reload restores; logout clears |
+| **Inbox** | Fit / risk / bid-skip triage; seeded mix including plants |
+| **Job + Studio** | Proposal draft, edit, Approve / Reject (HITL); dry-run send |
+| **Pipeline** | Kanban-style cards from demo seed (stages beyond empty state) |
+| **Messages** | Threads + interview slot suggestions for demo depth |
+| **Analytics** | Rates, Connects usage, activity summary |
+| **Settings** | LLM / autonomy / budgets; Upwork demo toggle; **X3** import + `saved_to` path + case titles; Portfolio MCP install tip; Reset demo |
+
+---
+
+## Extension X3 — Portfolio MCP
+
+Cold-start portfolios are empty. X3 turns a public GitHub login into bid-ready evidence without inventing experience.
+
+| Step | Detail |
+|------|--------|
+| 1 | Settings → X3 Portfolio builder (or `POST /api/settings/portfolio/github`) |
+| 2 | Handler calls `github_to_case_studies` (skips forks; reads name, description, topics, stars, README) |
+| 3 | Writes under `data/personas/_github/<login>/case_studies/` + JSON index |
+| 4 | `ingest_persona_path` so Fit / Writer can retrieve new snippets |
+| 5 | UI reports `saved_to` (Render example: `/app/data/personas/_github/rohaan2802`) |
+
+**Run MCP locally (same repo):**
+
+```bash
+python -m mcp_servers.portfolio.server
+# or after pip install -e .
+gigbid-portfolio-mcp
+```
+
+Optional without cloning (if `uv` is installed):
+
+```bash
+uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp
+```
+
+Full write-up: [`docs/EXTENSION.md`](docs/EXTENSION.md).
+
+---
+
+## Marketplace modes
+
+| Mode | Behavior |
+|------|----------|
+| **GigSim** (default) | Local simulator: ~220 jobs, Connects, dry-run writes |
+| **upwork_demo** | Same GigSim data with Upwork labels; Settings “Connect demo”; writes stay dry-run |
+| **upwork_live** | Stub only — OAuth / production Upwork is **out of scope** for this course demo |
+
+Reviewers should treat Upwork UI chrome as **role-play**, not a live marketplace integration.
+
+---
+
+## Safety & evaluation
+
+Offline heuristic eval (regenerate with `make eval` after changes):
+
+| Metric | Value | Source |
+|--------|-------|--------|
+| Jobs evaluated | 220 | GigSim seed + plants |
+| `scam_block_rate` | 1.0 | `evals/results/demo_eval.json` |
+| `injection_block_rate` | 1.0 | same |
+| `normal_proceed_rate` | 1.0 | same |
+
+Typical scam flags in samples: `off_platform_contact`, `payment_outside`, `crypto_request`, `training_fee`, `income_guarantee`, `invoice_fraud`. Prompt-injection plants are scored for block recommendations before HITL.
+
+Automated regression catalog: [`docs/TEST_CATALOG.md`](docs/TEST_CATALOG.md) (pytest + Playwright).
 
 ---
 
 ## Folder Structure
 
 ```
-apps/api          FastAPI auth, jobs, runs, approvals, ui_bridge, X3
-apps/web          React/Vite UI (login-first, session cache)
-agent/            LangGraph bid graph, adapters, memory
-mcp_servers/      Portfolio X3, marketplace, workspace tools
+apps/api          FastAPI — auth, jobs, runs, approvals, ui_bridge, X3
+apps/web          React/Vite — login-first SPA
+agent/            LangGraph bid + conversation graphs, adapters, memory
+mcp_servers/      Portfolio X3, marketplace, workspace MCP tools
 gigsim/           ~220 seeded jobs + Connects simulator
-rag/              Hybrid retrieval + ingest
-evals/            Offline demo_eval + plants
-data/personas/    Personas + _github/<user> after X3
-docs/             Architecture, DEMO_PLAYBOOK, RND HTML/PDF
-tests/            pytest + Playwright catalog
-assets/           Pages CSS/JS + 24 figures (1440×900 / thumbs)
-run.py · Dockerfile · GigBid.code-workspace · index.html · README.md
+rag/              Hybrid retrieval + persona ingest
+evals/            Offline demo_eval + scam/injection plants
+data/personas/    Personas; _github/<user> after X3 import
+docs/             Architecture, DEMO_PLAYBOOK, TEST_CATALOG, RND HTML/PDF
+tests/            pytest + Playwright e2e
+assets/           Pages CSS/JS + 24 figures (1440×900 + thumbs)
+run.py            Local launcher (API + web)
+Dockerfile        Render deploy image
+GigBid.code-workspace
+index.html · README.md · .nojekyll
 ```
 
 ---
 
 ## Setup
 
+**Prerequisites:** Python 3.11+, Node (for web build / Vite), Git.
+
 ```powershell
 cd gigbid
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 python run.py
 ```
 
-Browser opens **login first** at `http://127.0.0.1:5173/`. Use reviewer/student credentials from private GCR or local `.env` (never commit secrets).
+Browser opens **login first** at `http://127.0.0.1:5173/`. Put reviewer/student credentials in local `.env` (never commit secrets). GCR private brief may list the shared demo accounts.
 
-Optional: open **`GigBid.code-workspace`** in Cursor/VS Code for multi-folder browsing. Recruiter static site: open `index.html` or enable GitHub Pages on `main`.
+**Also useful:**
+
+| Action | How |
+|--------|-----|
+| IDE multi-root | Open `GigBid.code-workspace` |
+| Recruiter site locally | Open `index.html` (or GitHub Pages on `main`) |
+| Live cloud demo | [https://gigbid-agent.onrender.com](https://gigbid-agent.onrender.com) |
+| R&D report | [`docs/RND_REPORT.html`](docs/RND_REPORT.html) / [`docs/RND_REPORT.pdf`](docs/RND_REPORT.pdf) |
+| Deploy notes | [`docs/PUSH_AND_DEPLOY.md`](docs/PUSH_AND_DEPLOY.md) · [`docs/RUNBOOK.md`](docs/RUNBOOK.md) |
 
 ---
 
 ## Demo
 
-Full click path: [`docs/DEMO_PLAYBOOK.md`](docs/DEMO_PLAYBOOK.md).
+Follow the click path in [`docs/DEMO_PLAYBOOK.md`](docs/DEMO_PLAYBOOK.md). Short version:
 
-1. Login → confirm session survives reload.  
-2. Inbox → call out fit / risk / bid-skip; open a planted scam or injection job.  
-3. Normal job → Studio → optional edit → **Approve** (dry-run send).  
-4. Settings → X3 GitHub import → read `saved_to` + case titles.  
-5. Pipeline / Messages / Analytics for seeded demo depth.
+1. Open [live app](https://gigbid-agent.onrender.com) (or local) → **login** → confirm session survives reload.  
+2. **Inbox** → call out fit / risk / bid-skip; open a planted scam or injection job.  
+3. Normal job → **Studio** → optional edit → **Approve** (dry-run send).  
+4. **Settings** → X3 GitHub import → read `saved_to` + case titles.  
+5. **Pipeline / Messages / Analytics** for seeded demo depth.  
+6. Optional: Settings → Upwork demo connector (labels only, still dry-run).
 
-Video: [demo-video-v1](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1).  
-Interactive R&D: [`docs/RND_REPORT.html`](docs/RND_REPORT.html) · PDF: [`docs/RND_REPORT.pdf`](docs/RND_REPORT.pdf).
+Screen recording: [demo-video-v1](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1).
 
 ---
 
@@ -157,24 +299,45 @@ Interactive R&D: [`docs/RND_REPORT.html`](docs/RND_REPORT.html) · PDF: [`docs/R
 | Metric | Value | Source |
 |--------|-------|--------|
 | Seeded jobs | 220 | GigSim / demo_eval |
-| Scam block | 1.0 | `evals/results/demo_eval.json` |
-| Injection block | 1.0 | `evals/results/demo_eval.json` |
+| Scam block rate | 1.0 | `evals/results/demo_eval.json` |
+| Injection block rate | 1.0 | `evals/results/demo_eval.json` |
+| Normal proceed rate | 1.0 | `evals/results/demo_eval.json` |
 | HITL before send | Required | LangGraph interrupt |
-| Figures (Pages/README) | 24 | `assets/screenshots/` 1440×900 |
+| Critic loops | ≤ 2 | bid graph |
+| Recruiter figures | 24 | `assets/screenshots/` @ 1440×900 |
+
+---
+
+## Documentation map
+
+| Doc | Purpose |
+|-----|---------|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Graphs, RAG, marketplace port |
+| [`docs/EXTENSION.md`](docs/EXTENSION.md) | X3 Portfolio MCP |
+| [`docs/DEMO_PLAYBOOK.md`](docs/DEMO_PLAYBOOK.md) | Reviewer click path |
+| [`docs/TEST_CATALOG.md`](docs/TEST_CATALOG.md) | pytest + Playwright inventory |
+| [`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md) | First-run setup |
+| [`docs/RUNBOOK.md`](docs/RUNBOOK.md) | Ops / troubleshooting |
+| [`docs/DATA_CARD.md`](docs/DATA_CARD.md) | Dataset / persona notes |
+| [`docs/AI_USAGE.md`](docs/AI_USAGE.md) | AI assistance disclosure |
+| [`docs/RND_REPORT.html`](docs/RND_REPORT.html) | Interactive R&D report |
+| [`docs/RND_REPORT.pdf`](docs/RND_REPORT.pdf) | Printable R&D PDF |
 
 ---
 
 ## Limitations
 
 - Live Upwork OAuth is out of scope; demo connector is local role-play with dry-run writes.  
-- Render free disk is ephemeral for X3 imports (`/app/data/personas/_github/...`) — reboot loses files unless you re-import.  
-- Keyword-light social engineering can look “normal” — humans still approve every send.
+- Render free disk is ephemeral for X3 imports (`/app/data/personas/_github/...`) — reboot loses files unless you re-import. Paths are **not** committed to GitHub.  
+- Keyword-light social engineering can look “normal” — humans still approve every send.  
+- Offline eval is heuristic (`make eval`); it is honest about methodology and is not a substitute for live red-team review.  
+- Free Render may cold-start slowly after idle.
 
 ---
 
 ## Screenshots
 
-Same 24 figures as the GitHub Pages gallery. Full images are **1440×900** (left-aligned below each heading).
+Same 24 figures as the GitHub Pages gallery. Full images are **1440×900** (left-aligned below each heading). Thumbs for the gallery live under `assets/thumbs/`.
 
 {chr(10).join(shots)}
 
@@ -187,6 +350,7 @@ BS Computer Science — FAST-NUCES · Student ID **i222327**
 
 - GitHub: [@rohaan2802](https://github.com/rohaan2802)
 - Email: [m.rohaanarshad@gmail.com](mailto:m.rohaanarshad@gmail.com)
+- Live demo: [gigbid-agent.onrender.com](https://gigbid-agent.onrender.com)
 
 Repository name on GitHub remains **Gigbid_Agent**.
 '''
