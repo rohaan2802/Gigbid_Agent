@@ -81,14 +81,14 @@ export function InboxPage() {
 
   return (
     <div className="animate-rise">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
         <div>
-          <h1 className="font-display text-3xl text-[var(--color-ink)]">Job inbox</h1>
+          <h1 className="font-display text-2xl text-[var(--color-ink)] sm:text-3xl">Job inbox</h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
             Ranked by fit · risk badges · recommended action
           </p>
         </div>
-        <div className="flex flex-wrap gap-1" role="tablist" aria-label="Filter by recommendation">
+        <div className="flex w-full flex-wrap gap-1 sm:w-auto" role="tablist" aria-label="Filter by recommendation">
           {filters.map((f) => (
             <button
               key={f.id}
@@ -96,7 +96,7 @@ export function InboxPage() {
               role="tab"
               aria-selected={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className={`px-3 py-1.5 text-sm font-medium ${
+              className={`min-h-10 flex-1 px-3 py-2 text-sm font-medium sm:flex-none sm:py-1.5 ${
                 filter === f.id
                   ? 'bg-[var(--color-teal)] text-[var(--color-on-accent)]'
                   : 'text-[var(--color-ink-soft)] hover:bg-[var(--color-paper-deep)]'
@@ -110,7 +110,7 @@ export function InboxPage() {
 
       <form
         onSubmit={(e) => void runSearch(e)}
-        className="mt-4 flex flex-wrap gap-2"
+        className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap"
         role="search"
         aria-label="Search GigSim jobs"
       >
@@ -118,12 +118,12 @@ export function InboxPage() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Search GigSim jobs (e.g. python, rag, scam)…"
-          className="min-w-[16rem] flex-1 border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-sm"
+          className="min-h-11 w-full min-w-0 flex-1 border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-sm sm:min-w-[12rem]"
           data-testid="inbox-search"
         />
         <button
           type="submit"
-          className="bg-[var(--color-ink)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)]"
+          className="min-h-11 w-full bg-[var(--color-ink)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] sm:w-auto"
         >
           Search
         </button>

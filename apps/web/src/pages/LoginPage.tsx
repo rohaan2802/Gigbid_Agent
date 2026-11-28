@@ -139,10 +139,10 @@ export function LoginPage() {
           <p className="text-xl font-semibold uppercase tracking-[0.16em] text-[var(--color-teal)] sm:text-2xl">
             Freelancer copilot
           </p>
-          <h1 className="mt-3 font-display text-6xl leading-[1.08] tracking-tight text-[var(--color-ink)] sm:text-7xl">
+          <h1 className="mt-3 font-display text-4xl leading-[1.08] tracking-tight text-[var(--color-ink)] sm:text-6xl lg:text-7xl">
             GigBid
           </h1>
-          <p className="mt-4 max-w-md text-2xl leading-relaxed text-[var(--color-ink-soft)]">
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-[var(--color-ink-soft)] sm:text-2xl">
             Rank jobs, ground proposals in portfolio evidence, and keep every send under your approval.
           </p>
         </section>
