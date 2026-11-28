@@ -748,7 +748,7 @@ async def pipeline(user=CurrentUser):
     from apps.api.routers._pipeline_seed_data import SEED_VERSION
 
     cards: list[dict[str, Any]] = []
-    # Always include demo seed stages so kanban is not empty for GCR/demo.
+    # Seed is the source of truth for demo depth (same on Render + fresh local).
     seed = get_setting("pipeline_seed", None)
     version = 0
     if isinstance(seed, list) and seed:
@@ -758,9 +758,19 @@ async def pipeline(user=CurrentUser):
         set_setting("pipeline_seed", seed)
     cards.extend(list(seed or []))
 
+    have_ids = {str(c.get("id") or "") for c in cards}
+    have_jobs = {str(c.get("job_id") or "") for c in cards if c.get("job_id")}
+
+    # Extra run cards only when they don't duplicate seed job_ids (keeps local≈deployed).
     for r in list_runs(100):
         st = r.get("state") or {}
         job = st.get("job") or {}
+        run_id = str(r.get("run_id") or "")
+        job_id = str(r.get("job_id") or job.get("job_id") or "")
+        if run_id and run_id in have_ids:
+            continue
+        if job_id and job_id in have_jobs:
+            continue
         stage = "drafted"
         status = r.get("status") or ""
         if status in {"approved", "submitted", "resumed"}:
@@ -773,9 +783,9 @@ async def pipeline(user=CurrentUser):
         cover = (draft.get("cover_letter") or "")[:90]
         cards.append(
             {
-                "id": r["run_id"],
-                "job_id": r.get("job_id") or job.get("job_id") or "",
-                "title": job.get("title") or r.get("job_id") or "Job",
+                "id": run_id or new_id("pc"),
+                "job_id": job_id,
+                "title": job.get("title") or job_id or "Job",
                 "client_name": (job.get("client") or {}).get("name") or "Client",
                 "stage": stage,
                 "fit_score": float((st.get("fit_report") or {}).get("score") or 0),
@@ -783,13 +793,20 @@ async def pipeline(user=CurrentUser):
                 "updated_at": _utcnow(),
                 "connects_cost": int(job.get("connects_cost") or 8),
                 "risk_level": ((st.get("risk_report") or {}).get("level") or "medium"),
-                "skills": (st.get("fit_report") or {}).get("matched_skills") or job.get("required_skills") or [],
+                "skills": (st.get("fit_report") or {}).get("matched_skills")
+                or job.get("required_skills")
+                or [],
                 "days_in_stage": 0,
                 "proposal_status": draft.get("status") or status or "pending_review",
                 "cover_preview": cover or None,
                 "marketplace": job.get("marketplace") or get_setting("marketplace", "gigsim"),
+                "seed_version": SEED_VERSION,
             }
         )
+        if run_id:
+            have_ids.add(run_id)
+        if job_id:
+            have_jobs.add(job_id)
     return cards
 
 
