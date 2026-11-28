@@ -380,7 +380,7 @@ async def onboarding(body: OnboardingBody):
 @router.get("/api/jobs")
 async def ui_list_jobs(
     ranked: bool = True,
-    limit: int = 40,
+    limit: int = 60,
     q: str | None = None,
     user=CurrentUser,
 ):
@@ -957,15 +957,10 @@ def _load_gigsim_message_dicts() -> list[dict[str, Any]]:
     """Prefer in-process STORE (Render single-service); fall back to HTTP GigSim."""
     # 1) Same-process GigSim (mounted at /gigsim on Render)
     try:
-        from gigsim.seed import run_seed
+        from gigsim.bootstrap import ensure_gigsim_ready
         from gigsim.store import STORE
 
-        if not STORE.messages:
-            if not STORE.load():
-                run_seed(force=True)
-            elif not STORE.messages:
-                # Snapshot may exist with jobs but empty messages — reseed messages lightly
-                run_seed(force=True)
+        ensure_gigsim_ready(min_jobs=200, min_messages=20)
         if STORE.messages:
             return [m.model_dump() for m in STORE.messages.values()]
     except Exception:  # noqa: BLE001
@@ -977,8 +972,6 @@ def _load_gigsim_message_dicts() -> list[dict[str, Any]]:
 
         base = os.getenv("GIGSIM_BASE_URL", "http://127.0.0.1:8081").rstrip("/")
         token = os.getenv("GIGSIM_API_TOKEN", "gigsim-demo-token")
-        # Avoid self-HTTP deadlocks on Render when BASE points at this same service
-        # and STORE already failed — still try once with a short timeout.
         with httpx.Client(timeout=8.0) as client:
             resp = client.get(f"{base}/v1/messages", headers={"Authorization": f"Bearer {token}"})
             if resp.status_code == 200:

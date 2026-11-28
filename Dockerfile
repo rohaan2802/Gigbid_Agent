@@ -42,7 +42,8 @@ COPY run.py Makefile ./
 COPY --from=web /web/dist ./apps/web/dist
 
 RUN pip install --no-cache-dir -e ".[dev]" \
-  && python -c "from gigsim.seed import run_seed; print(run_seed(force=False))"
+  && python -c "from gigsim.bootstrap import ensure_gigsim_ready; print(ensure_gigsim_ready(force=True))"
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn apps.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Warm STORE again at boot (ephemeral disk / stale image snapshots)
+CMD ["sh", "-c", "python -c \"from gigsim.bootstrap import ensure_gigsim_ready; ensure_gigsim_ready(min_jobs=200, min_messages=20)\" && uvicorn apps.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -29,13 +29,11 @@ async def lifespan(_app: FastAPI):
         ingest_persona(os.getenv("DEFAULT_PERSONA", "ai_ml_engineer"))
     except Exception:  # noqa: BLE001
         pass
-    # ensure gigsim snapshot exists for in-process analytics
+    # Ensure GigSim STORE matches local demo depth (jobs + messages) on Render too
     try:
-        from gigsim.seed import run_seed
-        from gigsim.store import STORE
+        from gigsim.bootstrap import ensure_gigsim_ready
 
-        if not STORE.load():
-            run_seed(force=True)
+        ensure_gigsim_ready(min_jobs=200, min_messages=20)
     except Exception:  # noqa: BLE001
         pass
     yield
@@ -78,7 +76,21 @@ except Exception:  # noqa: BLE001
 
 @app.get("/health")
 async def health():
-    return {"status": "ok", "service": "gigbid-api"}
+    payload: dict = {"status": "ok", "service": "gigbid-api"}
+    try:
+        from gigsim.bootstrap import ensure_gigsim_ready
+        from gigsim.store import STORE
+
+        ready = ensure_gigsim_ready(min_jobs=200, min_messages=20)
+        payload["gigsim"] = {
+            "jobs": len(STORE.jobs),
+            "messages": len(STORE.messages),
+            "clients": len(STORE.clients),
+            "ready": ready,
+        }
+    except Exception as exc:  # noqa: BLE001
+        payload["gigsim"] = {"error": str(exc)}
+    return payload
 
 
 @app.get("/api")
