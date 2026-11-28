@@ -1,0 +1,46 @@
+# Repo name: gigbid
+# Render Blueprint — Docker web service
+services:
+  - type: web
+    name: gigbid
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: MARKETPLACE_MODE
+        value: gigsim
+      - key: EMBEDDING_BACKEND
+        value: hash
+      - key: RAG_VARIANT
+        value: v2_hybrid
+      - key: MODEL_PROFILE
+        value: open
+      - key: REVIEWER_EMAIL
+        value: reviewer@gigbid.local
+      - key: REVIEWER_PASSWORD
+        sync: false
+      - key: DEMO_EMAIL
+        value: i222327@nu.edu.pk
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: qwen/qwen-2.5-7b-instruct
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: LLM_PRIMARY
+        value: openrouter
+      - key: GIGSIM_API_TOKEN
+        value: gigsim-demo-token
+      - key: GIGSIM_BASE_URL
+        # After first deploy set to https://<your-service>.onrender.com/gigsim
+        sync: false
+      - key: APP_SECRET_KEY
+        generateValue: true

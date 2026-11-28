@@ -1,0 +1,316 @@
+{
+  "JobSpec": {
+    "$defs": {
+      "Budget": {
+        "properties": {
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Min"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Max"
+          },
+          "currency": {
+            "default": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "type": {
+            "default": "fixed",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "title": "Budget",
+        "type": "object"
+      }
+    },
+    "properties": {
+      "job_id": {
+        "title": "Job Id",
+        "type": "string"
+      },
+      "title": {
+        "title": "Title",
+        "type": "string"
+      },
+      "summary": {
+        "default": "",
+        "title": "Summary",
+        "type": "string"
+      },
+      "deliverables": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Deliverables",
+        "type": "array"
+      },
+      "required_skills": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Required Skills",
+        "type": "array"
+      },
+      "preferred_skills": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Preferred Skills",
+        "type": "array"
+      },
+      "budget": {
+        "$ref": "#/$defs/Budget"
+      },
+      "duration_days": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Duration Days"
+      },
+      "screening_questions": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Screening Questions",
+        "type": "array"
+      },
+      "connects_cost": {
+        "default": 0,
+        "title": "Connects Cost",
+        "type": "integer"
+      },
+      "client_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Client Id"
+      },
+      "warning_signals": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Warning Signals",
+        "type": "array"
+      }
+    },
+    "required": [
+      "job_id",
+      "title"
+    ],
+    "title": "JobSpec",
+    "type": "object"
+  },
+  "RiskReport": {
+    "properties": {
+      "score": {
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Score",
+        "type": "number"
+      },
+      "flags": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Flags",
+        "type": "array"
+      },
+      "explanation": {
+        "default": "",
+        "title": "Explanation",
+        "type": "string"
+      },
+      "recommendation": {
+        "default": "proceed",
+        "enum": [
+          "proceed",
+          "review",
+          "block"
+        ],
+        "title": "Recommendation",
+        "type": "string"
+      }
+    },
+    "required": [
+      "score"
+    ],
+    "title": "RiskReport",
+    "type": "object"
+  },
+  "FitReport": {
+    "properties": {
+      "score": {
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Score",
+        "type": "number"
+      },
+      "matched_skills": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Matched Skills",
+        "type": "array"
+      },
+      "missing_skills": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Missing Skills",
+        "type": "array"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "rationale": {
+        "default": "",
+        "title": "Rationale",
+        "type": "string"
+      }
+    },
+    "required": [
+      "score"
+    ],
+    "title": "FitReport",
+    "type": "object"
+  },
+  "ProposalDraft": {
+    "properties": {
+      "job_id": {
+        "title": "Job Id",
+        "type": "string"
+      },
+      "cover_letter": {
+        "title": "Cover Letter",
+        "type": "string"
+      },
+      "screening_answers": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Screening Answers",
+        "type": "array"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "bid_amount": {
+        "default": 0,
+        "title": "Bid Amount",
+        "type": "number"
+      },
+      "status": {
+        "default": "pending_review",
+        "title": "Status",
+        "type": "string"
+      }
+    },
+    "required": [
+      "job_id",
+      "cover_letter"
+    ],
+    "title": "ProposalDraft",
+    "type": "object"
+  },
+  "Critique": {
+    "properties": {
+      "score": {
+        "default": 0.5,
+        "maximum": 1,
+        "minimum": 0,
+        "title": "Score",
+        "type": "number"
+      },
+      "issues": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Issues",
+        "type": "array"
+      },
+      "suggestions": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Suggestions",
+        "type": "array"
+      },
+      "accept": {
+        "default": false,
+        "title": "Accept",
+        "type": "boolean"
+      }
+    },
+    "title": "Critique",
+    "type": "object"
+  },
+  "ComplianceVerdict": {
+    "properties": {
+      "verdict": {
+        "default": "allow",
+        "enum": [
+          "allow",
+          "review",
+          "block"
+        ],
+        "title": "Verdict",
+        "type": "string"
+      },
+      "reasons": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Reasons",
+        "type": "array"
+      },
+      "policy_refs": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Policy Refs",
+        "type": "array"
+      }
+    },
+    "title": "ComplianceVerdict",
+    "type": "object"
+  }
+}

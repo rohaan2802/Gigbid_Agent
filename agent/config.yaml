@@ -1,0 +1,48 @@
+marketplace:
+  mode: gigsim
+  max_requests_per_minute: 20
+
+models:
+  profiles:
+    open:
+      scout: qwen/qwen-2.5-7b-instruct
+      analyst: qwen/qwen-2.5-7b-instruct
+      risk_assessor: qwen/qwen-2.5-7b-instruct
+      fit_matcher: qwen/qwen-2.5-7b-instruct
+      pricing: qwen/qwen-2.5-7b-instruct
+      writer: qwen/qwen-2.5-7b-instruct
+      critic: qwen/qwen-2.5-7b-instruct
+      client_liaison: qwen/qwen-2.5-7b-instruct
+      embeddings: hash
+      reranker: heuristic
+    paid:
+      scout: anthropic/claude-3.5-sonnet
+      analyst: openai/gpt-4o-mini
+      risk_assessor: openai/gpt-4o-mini
+      fit_matcher: openai/gpt-4o-mini
+      pricing: openai/gpt-4o-mini
+      writer: anthropic/claude-3.5-sonnet
+      critic: anthropic/claude-3.5-sonnet
+      client_liaison: openai/gpt-4o-mini
+      embeddings: sentence-transformers
+      reranker: bge-reranker-v2-m3
+  profile: open
+
+budgets:
+  max_graph_steps: 30
+  max_revisions: 2
+  max_tokens_per_job: 12000
+  max_proposals_per_day: 5
+
+thresholds:
+  minimum_fit_score: 0.55
+  maximum_risk_score: 0.70
+  auto_block_risk: 0.85
+
+rag:
+  variant: v2_hybrid
+  top_k: 6
+
+checkpoint:
+  backend: memory  # memory | sqlite
+  sqlite_path: ./data/checkpoints.db

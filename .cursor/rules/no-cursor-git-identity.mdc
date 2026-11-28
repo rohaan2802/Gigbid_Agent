@@ -1,0 +1,10 @@
+---
+description: Never attribute commits or GitHub contributors to Cursor/AI
+alwaysApply: true
+---
+
+# No Cursor git identity
+
+- Never use Cursor/AI as git author, committer, or `Co-authored-by`.
+- Commits must be the user's identity only (`rohaan2802` / their configured email).
+- Strip any auto-injected Cursor trailers before push.

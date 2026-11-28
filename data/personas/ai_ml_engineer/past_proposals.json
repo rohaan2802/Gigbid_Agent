@@ -1,0 +1,218 @@
+[
+  {
+    "proposal_id": "past-ai_ml_engineer-01",
+    "job_title": "Need help with RAG Support Bot for SaaS Docs",
+    "submitted_at": "2024-01-10",
+    "bid_amount": 300,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: RAG Support Bot for SaaS Docs. Reduced L1 ticket volume 28% by grounding answers in Notion + Confluence. Happy to share the case study `rag-support-bot`.",
+    "case_study_ids": [
+      "rag-support-bot"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-02",
+    "job_title": "Need help with Customer Churn Baseline",
+    "submitted_at": "2024-02-11",
+    "bid_amount": 340,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Customer Churn Baseline. Built reproducible churn model; AUC 0.84 with clear feature attributions. Happy to share the case study `churn-baseline`.",
+    "case_study_ids": [
+      "churn-baseline"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-03",
+    "job_title": "Need help with Defect Detection CV Pipeline",
+    "submitted_at": "2024-03-12",
+    "bid_amount": 380,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Defect Detection CV Pipeline. Trained detector on factory images; F1 0.91 on held-out shift data. Happy to share the case study `cv-defect`.",
+    "case_study_ids": [
+      "cv-defect"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-04",
+    "job_title": "Need help with LLM Eval Harness",
+    "submitted_at": "2024-04-13",
+    "bid_amount": 420,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: LLM Eval Harness. Automated regression suite for prompts; caught 3 silent quality regressions. Happy to share the case study `llm-eval`.",
+    "case_study_ids": [
+      "llm-eval"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-05",
+    "job_title": "Need help with Content Recsys MVP",
+    "submitted_at": "2024-05-14",
+    "bid_amount": 460,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Content Recsys MVP. Collaborative filtering MVP; +12% CTR in two-week A/B. Happy to share the case study `recsys-mvp`.",
+    "case_study_ids": [
+      "recsys-mvp"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-06",
+    "job_title": "Need help with ASR Cleanup Pipeline",
+    "submitted_at": "2024-06-15",
+    "bid_amount": 500,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: ASR Cleanup Pipeline. Post-processed transcripts with domain glossary; WER down 9 pts. Happy to share the case study `asr-cleanup`.",
+    "case_study_ids": [
+      "asr-cleanup"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-07",
+    "job_title": "Need help with Knowledge Base Embeddings",
+    "submitted_at": "2024-07-16",
+    "bid_amount": 540,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Knowledge Base Embeddings. Indexed 12k docs; p95 retrieval latency 180ms. Happy to share the case study `embeddings-kb`.",
+    "case_study_ids": [
+      "embeddings-kb"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-08",
+    "job_title": "Need help with Hybrid Fraud Scoring",
+    "submitted_at": "2024-08-17",
+    "bid_amount": 580,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Hybrid Fraud Scoring. Combined rules + model; false positives cut 22%. Happy to share the case study `fraud-rules-ml`.",
+    "case_study_ids": [
+      "fraud-rules-ml"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-09",
+    "job_title": "Need help with Contract NER",
+    "submitted_at": "2024-09-18",
+    "bid_amount": 620,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Contract NER. Extracted parties/dates/amounts; 0.88 micro-F1. Happy to share the case study `ner-contracts`.",
+    "case_study_ids": [
+      "ner-contracts"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-10",
+    "job_title": "Need help with Scheduled Model Retrain",
+    "submitted_at": "2024-10-19",
+    "bid_amount": 660,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Scheduled Model Retrain. Weekly retrain with drift checks and Slack alerts. Happy to share the case study `mlops-retrain`.",
+    "case_study_ids": [
+      "mlops-retrain"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-11",
+    "job_title": "Need help with Invoice OCR + Parsing",
+    "submitted_at": "2024-11-20",
+    "bid_amount": 700,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Invoice OCR + Parsing. Automated AP intake; 4h/week saved for finance ops. Happy to share the case study `vision-ocr`.",
+    "case_study_ids": [
+      "vision-ocr"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-12",
+    "job_title": "Need help with Tool-Using Research Agent",
+    "submitted_at": "2024-12-21",
+    "bid_amount": 740,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Tool-Using Research Agent. Agent with search + cite tools; grounded answers with source IDs. Happy to share the case study `agent-tools`.",
+    "case_study_ids": [
+      "agent-tools"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-13",
+    "job_title": "Need help with Review Sentiment API",
+    "submitted_at": "2024-01-22",
+    "bid_amount": 780,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Review Sentiment API. Multilingual sentiment; 99.5% uptime over 90 days. Happy to share the case study `sentiment-api`.",
+    "case_study_ids": [
+      "sentiment-api"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-14",
+    "job_title": "Need help with Lightweight Feature Store",
+    "submitted_at": "2024-02-23",
+    "bid_amount": 820,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Lightweight Feature Store. Online/offline parity for 40 features used by 3 models. Happy to share the case study `feature-store`.",
+    "case_study_ids": [
+      "feature-store"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-15",
+    "job_title": "Need help with Intent Prompt Router",
+    "submitted_at": "2024-03-24",
+    "bid_amount": 860,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Intent Prompt Router. Routed queries to specialist prompts; cost -18%. Happy to share the case study `prompt-router`.",
+    "case_study_ids": [
+      "prompt-router"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-16",
+    "job_title": "Need help with Dataset QC Dashboard",
+    "submitted_at": "2024-04-10",
+    "bid_amount": 900,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Dataset QC Dashboard. Caught schema drift before training; 2 bad releases blocked. Happy to share the case study `dataset-qc`.",
+    "case_study_ids": [
+      "dataset-qc"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-17",
+    "job_title": "Need help with Voice Notes Summarizer",
+    "submitted_at": "2024-05-11",
+    "bid_amount": 940,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Voice Notes Summarizer. Summaries with action items for field sales team. Happy to share the case study `speech-agent`.",
+    "case_study_ids": [
+      "speech-agent"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-ai_ml_engineer-18",
+    "job_title": "Need help with IoT Anomaly Detection",
+    "submitted_at": "2024-06-12",
+    "bid_amount": 980,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: IoT Anomaly Detection. Detected sensor spikes; MTTR improved for ops. Happy to share the case study `anomaly-iot`.",
+    "case_study_ids": [
+      "anomaly-iot"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  }
+]

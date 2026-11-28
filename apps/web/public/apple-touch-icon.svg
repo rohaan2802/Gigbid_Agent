@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="GigBid">
+  <rect width="180" height="180" rx="40" fill="#0F6B6D"/>
+  <path fill="#F7FAFB" d="M52 128V52h28c18 0 29 9.5 29 24.5 0 10.5-5.5 18.5-14.5 22L112 128h-18l-15-36H70v36H52zm17-51h11c8.5 0 13.5-4 13.5-10.5S88.5 56 80 56H69v21z"/>
+  <circle cx="132" cy="128" r="16" fill="#D4A84B"/>
+</svg>

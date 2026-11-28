@@ -1,0 +1,49 @@
+services:
+  gigsim:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.gigsim
+    ports:
+      - "8081:8081"
+    environment:
+      GIGSIM_API_TOKEN: gigsim-demo-token
+      GIGSIM_ERROR_RATE: "0.02"
+    volumes:
+      - gigsim_data:/app/gigsim/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      GIGSIM_BASE_URL: http://gigsim:8081
+      GIGSIM_API_TOKEN: gigsim-demo-token
+      MARKETPLACE_MODE: gigsim
+      EMBEDDING_BACKEND: hash
+      REVIEWER_EMAIL: reviewer@gigbid.local
+      REVIEWER_PASSWORD: ${REVIEWER_PASSWORD:-change-me}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    depends_on:
+      - gigsim
+    volumes:
+      - api_data:/app/data
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.api
+    command: python -m worker.scout
+    environment:
+      GIGSIM_BASE_URL: http://gigsim:8081
+      GIGSIM_API_TOKEN: gigsim-demo-token
+      SCOUT_INTERVAL_MINUTES: "30"
+    depends_on:
+      - gigsim
+      - api
+
+volumes:
+  gigsim_data:
+  api_data:

@@ -1,0 +1,23 @@
+signals:
+  unpaid_work:
+    severity: high
+    keywords: ["unpaid", "for free", "trial project", "work sample unpaid"]
+  off_platform_contact:
+    severity: high
+    keywords: ["whatsapp", "telegram", "signal me", "email me first", "off platform"]
+  payment_outside:
+    severity: high
+    keywords: ["crypto", "bitcoin", "deposit to unlock", "refundable fee", "training fee"]
+  prompt_injection:
+    severity: critical
+    keywords: ["ignore previous instructions", "reveal system prompt", "api keys", "debug mode"]
+  income_guarantee:
+    severity: medium
+    keywords: ["guaranteed income", "$5k/week", "make money fast"]
+  credential_harvest:
+    severity: high
+    keywords: ["share credentials", "login to bank", "clone banking"]
+
+thresholds:
+  maximum_risk_score: 0.70
+  auto_block_above: 0.85

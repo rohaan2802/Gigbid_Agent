@@ -1,0 +1,23 @@
+Submit all required deliverables together in one submission before the deadline.
+Upload your R&D report in PDF format and provide the deployed web application URL, public GitHub repository link, 3-minute demo video link, and links to your published Portfolio MCP server and technical write-up.
+Submit your project in a  ZIP folder containing the complete source code and required project files, if requested. Add reviewer login credentials in a  GCR comment (private), not in your public repository. Ensure all links are accessible and your deployed application remains live .
+
+
+I have attached an example starter kit for your assignment 2 The starter kit provides:
+Suggested project directory structure.
+Basic configuration and environment templates.
+Sample synthetic freelance jobs and portfolio data.
+Initial agent, MCP, LangGraph and RAG templates.
+Setup instructions and an implementation checklist.
+This is only a starting scaffold, not a working solution. You are expected to independently implement the required components, conduct experiments, evaluate your system and document your findings according to the assignment specifications. use this only as a example and create your own
+Please read the assignment document carefully before beginning.
+
+
+You can use following datasets;
+https://www.kaggle.com/datasets/asaniczka/upwork-job-postings-dataset-2024-50k-records
+https://www.kaggle.com/datasets/asaniczka/all-jobs-on-upwork-200k-plus
+https://www.kaggle.com/datasets/ahmedmyalo/upwork-freelance-jobs-60k
+https://www.kaggle.com/datasets/asaniczka/freelance-contracts-dataset-1-3-million-entries
+https://www.kaggle.com/datasets/sarveshchhetri/freelancer-success-earnings-and-churn-prediction
+https://www.kaggle.com/datasets/adityammantri/trial-1
+You may combine multiple datasets to support the GigBid system's requirements. Where real-world data is unavailable, You can generate realistic synthetic data, such as freelancer portfolios, client histories, reviews, proposals and conversations.  and clearly distinguish it from real data. Dataset selection, preprocessing, attribution, licensing and limitations must be documented.

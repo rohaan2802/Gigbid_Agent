@@ -1,0 +1,228 @@
+[
+  {
+    "id": "rag-support-bot",
+    "title": "RAG Support Bot for SaaS Docs",
+    "skills": [
+      "Python",
+      "LangChain",
+      "OpenAI",
+      "FAISS",
+      "FastAPI"
+    ],
+    "impact": "Reduced L1 ticket volume 28% by grounding answers in Notion + Confluence.",
+    "path": "case_studies/rag-support-bot.md"
+  },
+  {
+    "id": "churn-baseline",
+    "title": "Customer Churn Baseline",
+    "skills": [
+      "Python",
+      "scikit-learn",
+      "SHAP",
+      "pandas"
+    ],
+    "impact": "Built reproducible churn model; AUC 0.84 with clear feature attributions.",
+    "path": "case_studies/churn-baseline.md"
+  },
+  {
+    "id": "cv-defect",
+    "title": "Defect Detection CV Pipeline",
+    "skills": [
+      "PyTorch",
+      "YOLO",
+      "Docker",
+      "MLOps"
+    ],
+    "impact": "Trained detector on factory images; F1 0.91 on held-out shift data.",
+    "path": "case_studies/cv-defect.md"
+  },
+  {
+    "id": "llm-eval",
+    "title": "LLM Eval Harness",
+    "skills": [
+      "Python",
+      "promptfoo",
+      "pytest",
+      "LangSmith"
+    ],
+    "impact": "Automated regression suite for prompts; caught 3 silent quality regressions.",
+    "path": "case_studies/llm-eval.md"
+  },
+  {
+    "id": "recsys-mvp",
+    "title": "Content Recsys MVP",
+    "skills": [
+      "Python",
+      "implicit",
+      "Redis",
+      "FastAPI"
+    ],
+    "impact": "Collaborative filtering MVP; +12% CTR in two-week A/B.",
+    "path": "case_studies/recsys-mvp.md"
+  },
+  {
+    "id": "asr-cleanup",
+    "title": "ASR Cleanup Pipeline",
+    "skills": [
+      "Whisper",
+      "spaCy",
+      "Python"
+    ],
+    "impact": "Post-processed transcripts with domain glossary; WER down 9 pts.",
+    "path": "case_studies/asr-cleanup.md"
+  },
+  {
+    "id": "embeddings-kb",
+    "title": "Knowledge Base Embeddings",
+    "skills": [
+      "sentence-transformers",
+      "pgvector",
+      "Python"
+    ],
+    "impact": "Indexed 12k docs; p95 retrieval latency 180ms.",
+    "path": "case_studies/embeddings-kb.md"
+  },
+  {
+    "id": "fraud-rules-ml",
+    "title": "Hybrid Fraud Scoring",
+    "skills": [
+      "XGBoost",
+      "Python",
+      "Airflow"
+    ],
+    "impact": "Combined rules + model; false positives cut 22%.",
+    "path": "case_studies/fraud-rules-ml.md"
+  },
+  {
+    "id": "ner-contracts",
+    "title": "Contract NER",
+    "skills": [
+      "spaCy",
+      "Hugging Face",
+      "Python"
+    ],
+    "impact": "Extracted parties/dates/amounts; 0.88 micro-F1.",
+    "path": "case_studies/ner-contracts.md"
+  },
+  {
+    "id": "mlops-retrain",
+    "title": "Scheduled Model Retrain",
+    "skills": [
+      "MLflow",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "impact": "Weekly retrain with drift checks and Slack alerts.",
+    "path": "case_studies/mlops-retrain.md"
+  },
+  {
+    "id": "vision-ocr",
+    "title": "Invoice OCR + Parsing",
+    "skills": [
+      "Tesseract",
+      "LayoutLM",
+      "Python"
+    ],
+    "impact": "Automated AP intake; 4h/week saved for finance ops.",
+    "path": "case_studies/vision-ocr.md"
+  },
+  {
+    "id": "agent-tools",
+    "title": "Tool-Using Research Agent",
+    "skills": [
+      "LangGraph",
+      "MCP",
+      "Python"
+    ],
+    "impact": "Agent with search + cite tools; grounded answers with source IDs.",
+    "path": "case_studies/agent-tools.md"
+  },
+  {
+    "id": "sentiment-api",
+    "title": "Review Sentiment API",
+    "skills": [
+      "FastAPI",
+      "Transformers",
+      "Docker"
+    ],
+    "impact": "Multilingual sentiment; 99.5% uptime over 90 days.",
+    "path": "case_studies/sentiment-api.md"
+  },
+  {
+    "id": "feature-store",
+    "title": "Lightweight Feature Store",
+    "skills": [
+      "Feast",
+      "Redis",
+      "Python"
+    ],
+    "impact": "Online/offline parity for 40 features used by 3 models.",
+    "path": "case_studies/feature-store.md"
+  },
+  {
+    "id": "prompt-router",
+    "title": "Intent Prompt Router",
+    "skills": [
+      "Python",
+      "embeddings",
+      "FastAPI"
+    ],
+    "impact": "Routed queries to specialist prompts; cost -18%.",
+    "path": "case_studies/prompt-router.md"
+  },
+  {
+    "id": "dataset-qc",
+    "title": "Dataset QC Dashboard",
+    "skills": [
+      "Streamlit",
+      "Great Expectations",
+      "pandas"
+    ],
+    "impact": "Caught schema drift before training; 2 bad releases blocked.",
+    "path": "case_studies/dataset-qc.md"
+  },
+  {
+    "id": "speech-agent",
+    "title": "Voice Notes Summarizer",
+    "skills": [
+      "Whisper",
+      "LLM",
+      "React"
+    ],
+    "impact": "Summaries with action items for field sales team.",
+    "path": "case_studies/speech-agent.md"
+  },
+  {
+    "id": "anomaly-iot",
+    "title": "IoT Anomaly Detection",
+    "skills": [
+      "Prophet",
+      "Python",
+      "Grafana"
+    ],
+    "impact": "Detected sensor spikes; MTTR improved for ops.",
+    "path": "case_studies/anomaly-iot.md"
+  },
+  {
+    "id": "code-assist",
+    "title": "Internal Code Q&A",
+    "skills": [
+      "RAG",
+      "tree-sitter",
+      "Python"
+    ],
+    "impact": "Answers from monorepo READMEs with file citations.",
+    "path": "case_studies/code-assist.md"
+  },
+  {
+    "id": "pricing-elasticity",
+    "title": "Price Elasticity Model",
+    "skills": [
+      "statsmodels",
+      "Python",
+      "SQL"
+    ],
+    "impact": "Informed promo calendar; +4% margin on pilot SKUs.",
+    "path": "case_studies/pricing-elasticity.md"
+  }
+]

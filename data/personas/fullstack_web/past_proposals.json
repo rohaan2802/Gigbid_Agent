@@ -1,0 +1,218 @@
+[
+  {
+    "proposal_id": "past-fullstack_web-01",
+    "job_title": "Need help with SaaS Billing Dashboard",
+    "submitted_at": "2024-01-10",
+    "bid_amount": 300,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: SaaS Billing Dashboard. Shipped subscription portal; reduced billing tickets 35%. Happy to share the case study `saas-billing`.",
+    "case_study_ids": [
+      "saas-billing"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-fullstack_web-02",
+    "job_title": "Need help with Realtime Support Chat",
+    "submitted_at": "2024-02-11",
+    "bid_amount": 340,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Realtime Support Chat. Sub-second message delivery; horizontal scale to 5k concurrent. Happy to share the case study `realtime-chat`.",
+    "case_study_ids": [
+      "realtime-chat"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-fullstack_web-03",
+    "job_title": "Need help with Component Design System",
+    "submitted_at": "2024-03-12",
+    "bid_amount": 380,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Component Design System. 40+ accessible components; cut UI inconsistency across 3 apps. Happy to share the case study `design-system`.",
+    "case_study_ids": [
+      "design-system"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-fullstack_web-04",
+    "job_title": "Need help with REST to GraphQL Migration",
+    "submitted_at": "2024-04-13",
+    "bid_amount": 420,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: REST to GraphQL Migration. Migrated 28 endpoints; client payload size -40%. Happy to share the case study `graphql-migrate`.",
+    "case_study_ids": [
+      "graphql-migrate"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-fullstack_web-05",
+    "job_title": "Need help with Multi-tenant Auth",
+    "submitted_at": "2024-05-14",
+    "bid_amount": 460,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Multi-tenant Auth. Org isolation with row-level security; SOC2 evidence pack. Happy to share the case study `auth-multitenant`.",
+    "case_study_ids": [
+      "auth-multitenant"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-fullstack_web-06",
+    "job_title": "Need help with Core Web Vitals Overhaul",
+    "submitted_at": "2024-06-15",
+    "bid_amount": 500,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Core Web Vitals Overhaul. LCP 4.2s \u2192 1.8s on marketing pages. Happy to share the case study `cwv-perf`.",
+    "case_study_ids": [
+      "cwv-perf"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-fullstack_web-07",
+    "job_title": "Need help with Shopify Inventory Sync",
+    "submitted_at": "2024-07-16",
+    "bid_amount": 540,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Shopify Inventory Sync. Bi-directional sync; stockouts down for seasonal SKUs. Happy to share the case study `shopify-app`.",
+    "case_study_ids": [
+      "shopify-app"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-fullstack_web-08",
+    "job_title": "Need help with Booking Calendar",
+    "submitted_at": "2024-08-17",
+    "bid_amount": 580,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Booking Calendar. Timezone-aware scheduling for clinics. Happy to share the case study `booking-cal`.",
+    "case_study_ids": [
+      "booking-cal"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-fullstack_web-09",
+    "job_title": "Need help with Inventory Admin",
+    "submitted_at": "2024-09-18",
+    "bid_amount": 620,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Inventory Admin. Bulk edits + audit trail for warehouse staff. Happy to share the case study `admin-inventory`.",
+    "case_study_ids": [
+      "admin-inventory"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-fullstack_web-10",
+    "job_title": "Need help with Vite Monorepo Split",
+    "submitted_at": "2024-10-19",
+    "bid_amount": 660,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Vite Monorepo Split. Build times 11m \u2192 3m; shared UI package. Happy to share the case study `vite-monorepo`.",
+    "case_study_ids": [
+      "vite-monorepo"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-fullstack_web-11",
+    "job_title": "Need help with Transactional Email System",
+    "submitted_at": "2024-11-20",
+    "bid_amount": 700,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Transactional Email System. Versioned templates; bounce rate monitored. Happy to share the case study `email-templates`.",
+    "case_study_ids": [
+      "email-templates"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-fullstack_web-12",
+    "job_title": "Need help with Feature Flag Service",
+    "submitted_at": "2024-12-21",
+    "bid_amount": 740,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Feature Flag Service. Gradual rollouts with kill switches. Happy to share the case study `feature-flags`.",
+    "case_study_ids": [
+      "feature-flags"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-fullstack_web-13",
+    "job_title": "Need help with Delivery Map Tracker",
+    "submitted_at": "2024-01-22",
+    "bid_amount": 780,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Delivery Map Tracker. Live courier positions for ops dashboard. Happy to share the case study `maps-delivery`.",
+    "case_study_ids": [
+      "maps-delivery"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-fullstack_web-14",
+    "job_title": "Need help with Headless CMS Integration",
+    "submitted_at": "2024-02-23",
+    "bid_amount": 820,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Headless CMS Integration. Editors ship pages without deploys. Happy to share the case study `cms-headless`.",
+    "case_study_ids": [
+      "cms-headless"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-fullstack_web-15",
+    "job_title": "Need help with Accessibility Remediation",
+    "submitted_at": "2024-03-24",
+    "bid_amount": 860,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Accessibility Remediation. WCAG 2.1 AA on critical flows. Happy to share the case study `a11y-audit`.",
+    "case_study_ids": [
+      "a11y-audit"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-fullstack_web-16",
+    "job_title": "Need help with Background Job Queue",
+    "submitted_at": "2024-04-10",
+    "bid_amount": 900,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Background Job Queue. Reliable PDF generation with retries. Happy to share the case study `job-queue`.",
+    "case_study_ids": [
+      "job-queue"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-fullstack_web-17",
+    "job_title": "Need help with Product Analytics SDK",
+    "submitted_at": "2024-05-11",
+    "bid_amount": 940,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Product Analytics SDK. Typed event catalog; reduced bad events. Happy to share the case study `analytics-sdk`.",
+    "case_study_ids": [
+      "analytics-sdk"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-fullstack_web-18",
+    "job_title": "Need help with Secure KYC Upload",
+    "submitted_at": "2024-06-12",
+    "bid_amount": 980,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Secure KYC Upload. Encrypted uploads with virus scan hook. Happy to share the case study `kyc-upload`.",
+    "case_study_ids": [
+      "kyc-upload"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  }
+]

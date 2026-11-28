@@ -1,0 +1,19 @@
+# Render → Environment (copy keys; set secret values in dashboard only)
+
+APP_ENV=production
+MARKETPLACE_MODE=gigsim
+EMBEDDING_BACKEND=hash
+RAG_VARIANT=v2_hybrid
+MODEL_PROFILE=open
+REVIEWER_EMAIL=reviewer@gigbid.local
+REVIEWER_PASSWORD=<set-in-dashboard>
+DEMO_EMAIL=i222327@nu.edu.pk
+DEMO_PASSWORD=<set-in-dashboard>
+GIGSIM_API_TOKEN=gigsim-demo-token
+GIGSIM_BASE_URL=https://YOUR-SERVICE.onrender.com/gigsim
+APP_SECRET_KEY=<long-random-string>
+OPENROUTER_API_KEY=<your-openrouter-key>
+GEMINI_API_KEY=<your-gemini-key>
+OPENROUTER_MODEL=qwen/qwen-2.5-7b-instruct
+GEMINI_MODEL=gemini-2.0-flash
+LLM_PRIMARY=openrouter

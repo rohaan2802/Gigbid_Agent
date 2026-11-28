@@ -1,0 +1,222 @@
+[
+  {
+    "id": "saas-billing",
+    "title": "SaaS Billing Dashboard",
+    "skills": [
+      "Next.js",
+      "Stripe",
+      "TypeScript",
+      "PostgreSQL"
+    ],
+    "impact": "Shipped subscription portal; reduced billing tickets 35%.",
+    "path": "case_studies/saas-billing.md"
+  },
+  {
+    "id": "realtime-chat",
+    "title": "Realtime Support Chat",
+    "skills": [
+      "Node.js",
+      "WebSocket",
+      "Redis",
+      "React"
+    ],
+    "impact": "Sub-second message delivery; horizontal scale to 5k concurrent.",
+    "path": "case_studies/realtime-chat.md"
+  },
+  {
+    "id": "design-system",
+    "title": "Component Design System",
+    "skills": [
+      "React",
+      "Storybook",
+      "Tailwind"
+    ],
+    "impact": "40+ accessible components; cut UI inconsistency across 3 apps.",
+    "path": "case_studies/design-system.md"
+  },
+  {
+    "id": "graphql-migrate",
+    "title": "REST to GraphQL Migration",
+    "skills": [
+      "Apollo",
+      "Node.js",
+      "TypeScript"
+    ],
+    "impact": "Migrated 28 endpoints; client payload size -40%.",
+    "path": "case_studies/graphql-migrate.md"
+  },
+  {
+    "id": "auth-multitenant",
+    "title": "Multi-tenant Auth",
+    "skills": [
+      "NextAuth",
+      "Postgres",
+      "RLS"
+    ],
+    "impact": "Org isolation with row-level security; SOC2 evidence pack.",
+    "path": "case_studies/auth-multitenant.md"
+  },
+  {
+    "id": "cwv-perf",
+    "title": "Core Web Vitals Overhaul",
+    "skills": [
+      "Next.js",
+      "CDN",
+      "Lighthouse"
+    ],
+    "impact": "LCP 4.2s \u2192 1.8s on marketing pages.",
+    "path": "case_studies/cwv-perf.md"
+  },
+  {
+    "id": "shopify-app",
+    "title": "Shopify Inventory Sync",
+    "skills": [
+      "Remix",
+      "Shopify API",
+      "Prisma"
+    ],
+    "impact": "Bi-directional sync; stockouts down for seasonal SKUs.",
+    "path": "case_studies/shopify-app.md"
+  },
+  {
+    "id": "booking-cal",
+    "title": "Booking Calendar",
+    "skills": [
+      "React",
+      "FullCalendar",
+      "Node"
+    ],
+    "impact": "Timezone-aware scheduling for clinics.",
+    "path": "case_studies/booking-cal.md"
+  },
+  {
+    "id": "admin-inventory",
+    "title": "Inventory Admin",
+    "skills": [
+      "React",
+      "TanStack Table",
+      "Postgres"
+    ],
+    "impact": "Bulk edits + audit trail for warehouse staff.",
+    "path": "case_studies/admin-inventory.md"
+  },
+  {
+    "id": "vite-monorepo",
+    "title": "Vite Monorepo Split",
+    "skills": [
+      "Vite",
+      "pnpm",
+      "Turborepo"
+    ],
+    "impact": "Build times 11m \u2192 3m; shared UI package.",
+    "path": "case_studies/vite-monorepo.md"
+  },
+  {
+    "id": "email-templates",
+    "title": "Transactional Email System",
+    "skills": [
+      "React Email",
+      "SES",
+      "Node"
+    ],
+    "impact": "Versioned templates; bounce rate monitored.",
+    "path": "case_studies/email-templates.md"
+  },
+  {
+    "id": "feature-flags",
+    "title": "Feature Flag Service",
+    "skills": [
+      "Unleash",
+      "Node",
+      "Redis"
+    ],
+    "impact": "Gradual rollouts with kill switches.",
+    "path": "case_studies/feature-flags.md"
+  },
+  {
+    "id": "maps-delivery",
+    "title": "Delivery Map Tracker",
+    "skills": [
+      "Mapbox",
+      "React",
+      "WebSocket"
+    ],
+    "impact": "Live courier positions for ops dashboard.",
+    "path": "case_studies/maps-delivery.md"
+  },
+  {
+    "id": "cms-headless",
+    "title": "Headless CMS Integration",
+    "skills": [
+      "Sanity",
+      "Next.js",
+      "ISR"
+    ],
+    "impact": "Editors ship pages without deploys.",
+    "path": "case_studies/cms-headless.md"
+  },
+  {
+    "id": "a11y-audit",
+    "title": "Accessibility Remediation",
+    "skills": [
+      "axe",
+      "React",
+      "ARIA"
+    ],
+    "impact": "WCAG 2.1 AA on critical flows.",
+    "path": "case_studies/a11y-audit.md"
+  },
+  {
+    "id": "job-queue",
+    "title": "Background Job Queue",
+    "skills": [
+      "BullMQ",
+      "Redis",
+      "Node"
+    ],
+    "impact": "Reliable PDF generation with retries.",
+    "path": "case_studies/job-queue.md"
+  },
+  {
+    "id": "analytics-sdk",
+    "title": "Product Analytics SDK",
+    "skills": [
+      "TypeScript",
+      "Segment",
+      "React"
+    ],
+    "impact": "Typed event catalog; reduced bad events.",
+    "path": "case_studies/analytics-sdk.md"
+  },
+  {
+    "id": "kyc-upload",
+    "title": "Secure KYC Upload",
+    "skills": [
+      "S3",
+      "presigned URLs",
+      "Node"
+    ],
+    "impact": "Encrypted uploads with virus scan hook.",
+    "path": "case_studies/kyc-upload.md"
+  },
+  {
+    "id": "i18n-rollout",
+    "title": "i18n Rollout",
+    "skills": [
+      "next-intl",
+      "React"
+    ],
+    "impact": "EN/ES/DE with ICU plurals.",
+    "path": "case_studies/i18n-rollout.md"
+  },
+  {
+    "id": "pwa-offline",
+    "title": "Offline-Capable PWA",
+    "skills": [
+      "Workbox",
+      "React"
+    ],
+    "impact": "Field techs sync when connectivity returns.",
+    "path": "case_studies/pwa-offline.md"
+  }
+]

@@ -1,0 +1,45 @@
+# GigBid — API + React UI + GigSim (Render / Docker)
+FROM node:20-bookworm-slim AS web
+WORKDIR /web
+COPY apps/web/package.json apps/web/package-lock.json ./
+RUN npm ci
+COPY apps/web/ ./
+RUN npm run build
+
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    APP_ENV=production \
+    MARKETPLACE_MODE=gigsim \
+    EMBEDDING_BACKEND=hash \
+    RAG_VARIANT=v2_hybrid \
+    MODEL_PROFILE=open \
+    PORT=8000
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml README.md ./
+COPY agent ./agent
+COPY apps ./apps
+COPY docs ./docs
+COPY evals ./evals
+COPY gigsim ./gigsim
+COPY mcp_servers ./mcp_servers
+COPY rag ./rag
+COPY scripts ./scripts
+COPY tests ./tests
+COPY worker ./worker
+COPY data ./data
+COPY infra ./infra
+COPY assignment-materials ./assignment-materials
+COPY run.py Makefile ./
+
+COPY --from=web /web/dist ./apps/web/dist
+
+RUN pip install --no-cache-dir -e ".[dev]" \
+  && python -c "from gigsim.seed import run_seed; print(run_seed(force=False))"
+
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn apps.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "dbt-subs",
+    "title": "Subscription Metrics dbt Pack",
+    "skills": [
+      "dbt",
+      "Snowflake",
+      "SQL"
+    ],
+    "impact": "MRR/churn models with tests; finance trusted numbers.",
+    "path": "case_studies/dbt-subs.md"
+  },
+  {
+    "id": "tableau-funnel",
+    "title": "Sales Funnel Tableau",
+    "skills": [
+      "Tableau",
+      "SQL",
+      "Python"
+    ],
+    "impact": "Stage conversion dashboard used in weekly ops.",
+    "path": "case_studies/tableau-funnel.md"
+  },
+  {
+    "id": "ab-pricing",
+    "title": "Pricing A/B Analysis",
+    "skills": [
+      "Python",
+      "statistics",
+      "SQL"
+    ],
+    "impact": "Bayesian summary; recommended holdout extension.",
+    "path": "case_studies/ab-pricing.md"
+  },
+  {
+    "id": "crm-clean",
+    "title": "CRM Export Cleanup",
+    "skills": [
+      "pandas",
+      "BigQuery",
+      "dbt"
+    ],
+    "impact": "Deduped 180k contacts; match rate +19%.",
+    "path": "case_studies/crm-clean.md"
+  },
+  {
+    "id": "retention-cohorts",
+    "title": "Retention Cohort Automation",
+    "skills": [
+      "Python",
+      "Looker",
+      "SQL"
+    ],
+    "impact": "Weekly Slack digest of cohort curves.",
+    "path": "case_studies/retention-cohorts.md"
+  },
+  {
+    "id": "snowflake-cost",
+    "title": "Snowflake Cost Review",
+    "skills": [
+      "Snowflake",
+      "SQL"
+    ],
+    "impact": "Warehouse right-sizing; -$2.4k/mo.",
+    "path": "case_studies/snowflake-cost.md"
+  },
+  {
+    "id": "looker-explores",
+    "title": "Product Analytics Explores",
+    "skills": [
+      "Looker",
+      "BigQuery"
+    ],
+    "impact": "Self-serve explores for PMs; ad-hoc tickets -30%.",
+    "path": "case_studies/looker-explores.md"
+  },
+  {
+    "id": "stripe-etl",
+    "title": "Stripe \u2192 Warehouse ETL",
+    "skills": [
+      "Airflow",
+      "Python",
+      "dbt"
+    ],
+    "impact": "Daily incremental loads with freshness SLAs.",
+    "path": "case_studies/stripe-etl.md"
+  },
+  {
+    "id": "prophet-demand",
+    "title": "Weekly Demand Forecast",
+    "skills": [
+      "Prophet",
+      "Python",
+      "Excel"
+    ],
+    "impact": "MAPE 12% on top SKUs; informed purchasing.",
+    "path": "case_studies/prophet-demand.md"
+  },
+  {
+    "id": "ge-checks",
+    "title": "Data Quality GE Suite",
+    "skills": [
+      "Great Expectations",
+      "Airflow"
+    ],
+    "impact": "Blocked bad loads before dashboards broke.",
+    "path": "case_studies/ge-checks.md"
+  },
+  {
+    "id": "excel-finance",
+    "title": "Finance Close Workbook",
+    "skills": [
+      "Excel",
+      "Power Query",
+      "Python"
+    ],
+    "impact": "Cut close prep from 2 days to 4 hours.",
+    "path": "case_studies/excel-finance.md"
+  },
+  {
+    "id": "powerbi-ops",
+    "title": "Ops Power BI Pack",
+    "skills": [
+      "Power BI",
+      "SQL"
+    ],
+    "impact": "SLA and backlog views for support leads.",
+    "path": "case_studies/powerbi-ops.md"
+  },
+  {
+    "id": "segment-taxonomy",
+    "title": "Event Taxonomy Cleanup",
+    "skills": [
+      "Segment",
+      "SQL",
+      "dbt"
+    ],
+    "impact": "Normalized event names; clearer funnels.",
+    "path": "case_studies/segment-taxonomy.md"
+  },
+  {
+    "id": "ltv-model",
+    "title": "Simple LTV Model",
+    "skills": [
+      "Python",
+      "SQL",
+      "statistics"
+    ],
+    "impact": "Segment LTV for paid acquisition decisions.",
+    "path": "case_studies/ltv-model.md"
+  },
+  {
+    "id": "pipeline-lineage",
+    "title": "Pipeline Lineage Doc",
+    "skills": [
+      "dbt",
+      "docs",
+      "YAML"
+    ],
+    "impact": "Onboarding time for new analysts halved.",
+    "path": "case_studies/pipeline-lineage.md"
+  },
+  {
+    "id": "survey-analysis",
+    "title": "NPS Survey Deep Dive",
+    "skills": [
+      "Python",
+      "pandas",
+      "Tableau"
+    ],
+    "impact": "Theme clustering surfaced top 3 drivers.",
+    "path": "case_studies/survey-analysis.md"
+  },
+  {
+    "id": "ads-attribution",
+    "title": "Ads Attribution Rebuild",
+    "skills": [
+      "BigQuery",
+      "SQL",
+      "dbt"
+    ],
+    "impact": "Last-touch vs position-based comparison.",
+    "path": "case_studies/ads-attribution.md"
+  },
+  {
+    "id": "inventory-sql",
+    "title": "Inventory Health SQL",
+    "skills": [
+      "PostgreSQL",
+      "Metabase"
+    ],
+    "impact": "Aging stock alerts; write-offs reduced.",
+    "path": "case_studies/inventory-sql.md"
+  },
+  {
+    "id": "hr-headcount",
+    "title": "Headcount Planning Model",
+    "skills": [
+      "Excel",
+      "Python"
+    ],
+    "impact": "Scenario planner for 3 growth cases.",
+    "path": "case_studies/hr-headcount.md"
+  },
+  {
+    "id": "fraud-sql",
+    "title": "Fraud Pattern SQL Alerts",
+    "skills": [
+      "SQL",
+      "Airflow",
+      "Slack"
+    ],
+    "impact": "Nightly anomaly queries with thresholds.",
+    "path": "case_studies/fraud-sql.md"
+  }
+]

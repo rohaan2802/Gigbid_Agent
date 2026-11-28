@@ -1,0 +1,58 @@
+# --- never push (GitHub break / secrets / junk) ---
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.cache/
+.langgraph_checkpoint/
+tmp/
+temp/
+logs/
+*.log
+agent-tools/
+Thumbs.db
+.DS_Store
+
+# secrets — credentials only via GCR private comment / Render dashboard
+.env
+.env.*
+!.env.example
+
+# local DBs / indexes / heavy data (break GitHub size limits)
+*.db
+*.sqlite
+*.sqlite3
+*.faiss
+*.pkl
+data/index/
+data/external/
+data/processed/
+data/memory.json
+data/personas/_github/
+gigsim/data/snapshot.json
+
+# frontend junk
+node_modules/
+apps/web/node_modules/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+apps/web/tsconfig.tsbuildinfo
+# keep production build out of git; Render/Docker builds it
+apps/web/dist/
+
+# editor
+.vscode/
+.idea/
+*.swp

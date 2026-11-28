@@ -1,0 +1,38 @@
+# Mirror of root render.yaml (Render reads ./render.yaml by default)
+services:
+  - type: web
+    name: gigbid
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: MARKETPLACE_MODE
+        value: gigsim
+      - key: EMBEDDING_BACKEND
+        value: hash
+      - key: RAG_VARIANT
+        value: v2_hybrid
+      - key: MODEL_PROFILE
+        value: open
+      - key: REVIEWER_EMAIL
+        value: reviewer@gigbid.local
+      - key: REVIEWER_PASSWORD
+        sync: false
+      - key: DEMO_EMAIL
+        value: i222327@nu.edu.pk
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GIGSIM_API_TOKEN
+        value: gigsim-demo-token
+      - key: GIGSIM_BASE_URL
+        sync: false
+      - key: APP_SECRET_KEY
+        generateValue: true

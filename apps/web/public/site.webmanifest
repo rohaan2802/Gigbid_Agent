@@ -1,0 +1,22 @@
+{
+  "name": "GigBid",
+  "short_name": "GigBid",
+  "description": "AI-assisted freelance bidding copilot",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F6B6D",
+  "theme_color": "#0F6B6D",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-touch-icon.svg",
+      "sizes": "180x180",
+      "type": "image/svg+xml"
+    }
+  ]
+}

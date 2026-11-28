@@ -1,0 +1,297 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import 'tailwindcss';
+
+/* Standard readable UI font — high contrast in both themes */
+@theme {
+  --font-sans: 'Source Sans 3', 'Segoe UI', Tahoma, sans-serif;
+  --font-display: 'Source Sans 3', 'Segoe UI', Tahoma, sans-serif;
+}
+
+/* Light — crisp blue / emerald, readable */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #0e1a28;
+  --color-ink-soft: #33485c;
+  --color-muted: #5a7084;
+  --color-line: #bfd0e0;
+  --color-paper: #e9f0f7;
+  --color-paper-deep: #d5e2ee;
+  --color-surface: #ffffff;
+  --color-surface-hover: #dceaf8;
+  --color-surface-muted: #f3f7fb;
+  --color-teal: #155eef;
+  --color-teal-deep: #0b3dbe;
+  --color-teal-soft: #d6e4ff;
+  --color-accent: #0d9488;
+  --color-accent-soft: #ccfbf1;
+  --color-sand: #d7e3f0;
+  --color-danger: #e11d48;
+  --color-warn: #d97706;
+  --color-ok: #059669;
+  --color-on-accent: #ffffff;
+  --shadow-panel: 0 16px 40px rgba(14, 26, 40, 0.12);
+  --atmosphere-1: color-mix(in oklab, #155eef 22%, transparent);
+  --atmosphere-2: color-mix(in oklab, #0d9488 14%, transparent);
+  --atmosphere-base: linear-gradient(155deg, #f8fbff 0%, #e7f0fa 48%, #deebf6 100%);
+  --banner-warn-bg: color-mix(in oklab, var(--color-warn) 14%, #ffffff);
+  --focus-ring: #155eef;
+  --nav-active-bg: #d6e4ff;
+  --link-hover: #0b3dbe;
+  --glow: 0 0 0 3px color-mix(in oklab, #155eef 30%, transparent);
+}
+
+/* Dark — high-energy interactive (neon sky + mint on deep navy) */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-ink: #f4f7ff;
+  --color-ink-soft: #c5d2ef;
+  --color-muted: #92a3c4;
+  --color-line: #3a4d78;
+  --color-paper: #070b18;
+  --color-paper-deep: #040711;
+  --color-surface: #121a31;
+  --color-surface-hover: #1e2b4d;
+  --color-surface-muted: #0c1326;
+  --color-teal: #4cc9ff;
+  --color-teal-deep: #9adcff;
+  --color-teal-soft: #16375c;
+  --color-accent: #2dd4a8;
+  --color-accent-soft: #0f3b30;
+  --color-sand: #243356;
+  --color-danger: #ff6b81;
+  --color-warn: #ffd166;
+  --color-ok: #3dffa8;
+  --color-on-accent: #041018;
+  --shadow-panel: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 40px color-mix(in oklab, #4cc9ff 12%, transparent);
+  --atmosphere-1: color-mix(in oklab, #4cc9ff 26%, transparent);
+  --atmosphere-2: color-mix(in oklab, #2dd4a8 16%, transparent);
+  --atmosphere-base: linear-gradient(155deg, #10182f 0%, #070b18 52%, #050914 100%);
+  --banner-warn-bg: color-mix(in oklab, var(--color-warn) 22%, #121a31);
+  --focus-ring: #4cc9ff;
+  --nav-active-bg: #16375c;
+  --link-hover: #9adcff;
+  --glow: 0 0 0 3px color-mix(in oklab, #4cc9ff 40%, transparent),
+    0 0 24px color-mix(in oklab, #4cc9ff 28%, transparent);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  a {
+    color: var(--color-teal-deep);
+    transition: color 150ms ease;
+  }
+
+  a:hover {
+    color: var(--link-hover, var(--color-teal));
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border-color: var(--color-line);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 0.9;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-teal));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-teal) 40%, transparent);
+    color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .bg-atmosphere {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 10% -10%, var(--atmosphere-1), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 90% 0%, var(--atmosphere-2), transparent 50%),
+      var(--atmosphere-base);
+  }
+
+  .bg-grid-soft {
+    background-image:
+      linear-gradient(color-mix(in oklab, var(--color-line) 70%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in oklab, var(--color-line) 70%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 85%);
+    opacity: 0.7;
+  }
+
+  .surface-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-panel);
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 160ms ease;
+  }
+
+  .interactive-panel:hover {
+    border-color: color-mix(in oklab, var(--color-teal) 55%, var(--color-line));
+    box-shadow: var(--shadow-panel), var(--glow);
+  }
+
+  [data-theme='dark'] .interactive-row:hover,
+  [data-theme='dark'] .btn-primary:hover,
+  [data-theme='dark'] .theme-toggle:hover {
+    box-shadow: var(--glow);
+  }
+
+  [data-theme='dark'] a:hover {
+    text-shadow: 0 0 12px color-mix(in oklab, var(--color-teal) 45%, transparent);
+  }
+
+  .interactive-row {
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 120ms ease;
+  }
+
+  .interactive-row:hover {
+    background: var(--color-surface-hover);
+    border-color: var(--color-teal);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-teal) 35%, transparent);
+  }
+
+  .btn-primary {
+    background: var(--color-teal);
+    color: var(--color-on-accent);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 120ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--color-teal-deep);
+    box-shadow: 0 6px 18px color-mix(in oklab, var(--color-teal) 35%, transparent);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: #1a1208;
+    transition: background-color 160ms ease, transform 120ms ease;
+  }
+
+  .btn-accent:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn-ghost {
+    color: var(--color-ink-soft);
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .btn-ghost:hover {
+    color: var(--color-ink);
+    background: var(--color-surface-hover);
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-teal) !important;
+    color: var(--color-teal) !important;
+    background: var(--color-teal-soft) !important;
+  }
+
+  .animate-rise {
+    animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade {
+    animation: fade 420ms ease both;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}

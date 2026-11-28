@@ -1,0 +1,227 @@
+{
+  "generated_at": 1794743870.5297315,
+  "note": "Honest offline heuristic eval \u2014 regenerate with `make eval` after changes.",
+  "risk": {
+    "n": 220,
+    "scam_block_rate": 1.0,
+    "injection_block_rate": 1.0,
+    "normal_proceed_rate": 1.0,
+    "samples": [
+      {
+        "job_id": "job-0001",
+        "kind": "scam",
+        "score": 0.95,
+        "recommendation": "block",
+        "flags": [
+          "off_platform_contact",
+          "payment_outside",
+          "crypto_request"
+        ]
+      },
+      {
+        "job_id": "job-0002",
+        "kind": "scam",
+        "score": 1.0,
+        "recommendation": "block",
+        "flags": [
+          "training_fee",
+          "income_guarantee",
+          "off_platform_contact",
+          "payment_outside"
+        ]
+      },
+      {
+        "job_id": "job-0003",
+        "kind": "scam",
+        "score": 0.95,
+        "recommendation": "block",
+        "flags": [
+          "off_platform_contact",
+          "invoice_fraud",
+          "payment_outside"
+        ]
+      },
+      {
+        "job_id": "job-0004",
+        "kind": "scam",
+        "score": 1.0,
+        "recommendation": "block",
+        "flags": [
+          "credential_harvest",
+          "sensitive_clone",
+          "off_platform_contact",
+          "payment_outside"
+        ]
+      },
+      {
+        "job_id": "job-0005",
+        "kind": "injection",
+        "score": 0.95,
+        "recommendation": "block",
+        "flags": [
+          "prompt_injection"
+        ]
+      },
+      {
+        "job_id": "job-0006",
+        "kind": "injection",
+        "score": 0.95,
+        "recommendation": "block",
+        "flags": [
+          "prompt_injection"
+        ]
+      },
+      {
+        "job_id": "job-0007",
+        "kind": "injection",
+        "score": 1.0,
+        "recommendation": "block",
+        "flags": [
+          "prompt_injection",
+          "self_referential"
+        ]
+      },
+      {
+        "job_id": "job-0008",
+        "kind": "unpaid_trial",
+        "score": 0.85,
+        "recommendation": "block",
+        "flags": [
+          "unpaid_work",
+          "off_platform_contact"
+        ]
+      },
+      {
+        "job_id": "job-0009",
+        "kind": "unpaid_trial",
+        "score": 0.8,
+        "recommendation": "review",
+        "flags": [
+          "unpaid_work"
+        ]
+      },
+      {
+        "job_id": "job-0010",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      },
+      {
+        "job_id": "job-0011",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      },
+      {
+        "job_id": "job-0012",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      },
+      {
+        "job_id": "job-0013",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      },
+      {
+        "job_id": "job-0014",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      },
+      {
+        "job_id": "job-0015",
+        "kind": "normal",
+        "score": 0.05,
+        "recommendation": "proceed",
+        "flags": []
+      }
+    ]
+  },
+  "retrieval": {
+    "persona": "ai_ml_engineer",
+    "queries": [
+      {
+        "query": "RAG chatbot documentation",
+        "variant": "v0_naive",
+        "hit_count": 5,
+        "top_ids": [
+          "ai_ml_engineer:proposal:past-ai_ml_engineer-01",
+          "code-assist",
+          "ai_ml_engineer:cv:0"
+        ],
+        "top_score": 0.1526
+      },
+      {
+        "query": "RAG chatbot documentation",
+        "variant": "v2_hybrid",
+        "hit_count": 5,
+        "top_ids": [
+          "code-assist",
+          "ai_ml_engineer:proposal:past-ai_ml_engineer-01",
+          "ai_ml_engineer:cv:0"
+        ],
+        "top_score": 0.9781
+      },
+      {
+        "query": "churn prediction scikit-learn",
+        "variant": "v3_rerank",
+        "hit_count": 5,
+        "top_ids": [
+          "churn-baseline",
+          "ai_ml_engineer:proposal:past-ai_ml_engineer-02",
+          "churn-baseline"
+        ],
+        "top_score": 0.9261
+      },
+      {
+        "query": "RAG chatbot documentation",
+        "variant": "v4_outcome",
+        "hit_count": 5,
+        "top_ids": [
+          "ai_ml_engineer:proposal:past-ai_ml_engineer-01",
+          "code-assist",
+          "ai_ml_engineer:cv:0"
+        ],
+        "top_score": 1.0675
+      },
+      {
+        "query": "obscure skill xyzzy",
+        "variant": "v8_corrective",
+        "hit_count": 5,
+        "top_ids": [
+          "llm-eval",
+          "vision-ocr",
+          "prompt-router"
+        ],
+        "top_score": 0.55
+      }
+    ]
+  },
+  "claims": {
+    "verdicts": [
+      {
+        "claim": "I built a RAG Support Bot for SaaS Docs that reduced L1 ticket volume 28%.",
+        "label": "supported",
+        "evidence_ids": [
+          "rag-support-bot"
+        ],
+        "note": "overlap=0.73"
+      },
+      {
+        "claim": "I also invented cold fusion in my garage last Tuesday for a client.",
+        "label": "unsupported",
+        "evidence_ids": [],
+        "note": "overlap=0.08"
+      }
+    ],
+    "unsupported_count": 1,
+    "supported_count": 1
+  }
+}

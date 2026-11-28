@@ -1,0 +1,37 @@
+[
+  {
+    "review_id": "rev-fullstack_web-1",
+    "rating": 4,
+    "client": "NovaRetail",
+    "text": "Jordan Lee delivered ahead of schedule and documented everything clearly.",
+    "date": "2025-06-15"
+  },
+  {
+    "review_id": "rev-fullstack_web-2",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Strong communication and solid technical judgment under ambiguity.",
+    "date": "2024-06-15"
+  },
+  {
+    "review_id": "rev-fullstack_web-3",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Would hire again \u2014 clean handoff and measurable impact.",
+    "date": "2025-09-15"
+  },
+  {
+    "review_id": "rev-fullstack_web-4",
+    "rating": 4,
+    "client": "Cedar Analytics",
+    "text": "Good at translating messy requirements into a scoped MVP.",
+    "date": "2023-09-15"
+  },
+  {
+    "review_id": "rev-fullstack_web-5",
+    "rating": 5,
+    "client": "Cedar Analytics",
+    "text": "Reliable on async updates; code quality was production-ready.",
+    "date": "2024-03-15"
+  }
+]

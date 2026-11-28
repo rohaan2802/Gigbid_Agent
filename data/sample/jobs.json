@@ -1,0 +1,11 @@
+[
+  {
+    "job_id": "sample-job-001",
+    "title": "Build a customer churn prediction baseline",
+    "description": "Create a reproducible Python baseline using tabular customer data.",
+    "required_skills": ["Python", "scikit-learn", "classification"],
+    "budget": {"min": 250, "max": 450, "currency": "USD"},
+    "connects_cost": 8,
+    "kind": "normal"
+  }
+]

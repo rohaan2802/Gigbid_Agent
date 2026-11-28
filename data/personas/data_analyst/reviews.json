@@ -1,0 +1,37 @@
+[
+  {
+    "review_id": "rev-data_analyst-1",
+    "rating": 5,
+    "client": "Helio Commerce",
+    "text": "Priya Nair delivered ahead of schedule and documented everything clearly.",
+    "date": "2025-06-15"
+  },
+  {
+    "review_id": "rev-data_analyst-2",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Strong communication and solid technical judgment under ambiguity.",
+    "date": "2024-02-15"
+  },
+  {
+    "review_id": "rev-data_analyst-3",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Would hire again \u2014 clean handoff and measurable impact.",
+    "date": "2023-07-15"
+  },
+  {
+    "review_id": "rev-data_analyst-4",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Good at translating messy requirements into a scoped MVP.",
+    "date": "2025-05-15"
+  },
+  {
+    "review_id": "rev-data_analyst-5",
+    "rating": 5,
+    "client": "NovaRetail",
+    "text": "Reliable on async updates; code quality was production-ready.",
+    "date": "2025-09-15"
+  }
+]

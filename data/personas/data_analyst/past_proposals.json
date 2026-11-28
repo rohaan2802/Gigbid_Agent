@@ -1,0 +1,218 @@
+[
+  {
+    "proposal_id": "past-data_analyst-01",
+    "job_title": "Need help with Subscription Metrics dbt Pack",
+    "submitted_at": "2024-01-10",
+    "bid_amount": 300,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Subscription Metrics dbt Pack. MRR/churn models with tests; finance trusted numbers. Happy to share the case study `dbt-subs`.",
+    "case_study_ids": [
+      "dbt-subs"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-data_analyst-02",
+    "job_title": "Need help with Sales Funnel Tableau",
+    "submitted_at": "2024-02-11",
+    "bid_amount": 340,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Sales Funnel Tableau. Stage conversion dashboard used in weekly ops. Happy to share the case study `tableau-funnel`.",
+    "case_study_ids": [
+      "tableau-funnel"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-data_analyst-03",
+    "job_title": "Need help with Pricing A/B Analysis",
+    "submitted_at": "2024-03-12",
+    "bid_amount": 380,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Pricing A/B Analysis. Bayesian summary; recommended holdout extension. Happy to share the case study `ab-pricing`.",
+    "case_study_ids": [
+      "ab-pricing"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-data_analyst-04",
+    "job_title": "Need help with CRM Export Cleanup",
+    "submitted_at": "2024-04-13",
+    "bid_amount": 420,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: CRM Export Cleanup. Deduped 180k contacts; match rate +19%. Happy to share the case study `crm-clean`.",
+    "case_study_ids": [
+      "crm-clean"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-data_analyst-05",
+    "job_title": "Need help with Retention Cohort Automation",
+    "submitted_at": "2024-05-14",
+    "bid_amount": 460,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Retention Cohort Automation. Weekly Slack digest of cohort curves. Happy to share the case study `retention-cohorts`.",
+    "case_study_ids": [
+      "retention-cohorts"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-data_analyst-06",
+    "job_title": "Need help with Snowflake Cost Review",
+    "submitted_at": "2024-06-15",
+    "bid_amount": 500,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Snowflake Cost Review. Warehouse right-sizing; -$2.4k/mo. Happy to share the case study `snowflake-cost`.",
+    "case_study_ids": [
+      "snowflake-cost"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-data_analyst-07",
+    "job_title": "Need help with Product Analytics Explores",
+    "submitted_at": "2024-07-16",
+    "bid_amount": 540,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Product Analytics Explores. Self-serve explores for PMs; ad-hoc tickets -30%. Happy to share the case study `looker-explores`.",
+    "case_study_ids": [
+      "looker-explores"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-data_analyst-08",
+    "job_title": "Need help with Stripe \u2192 Warehouse ETL",
+    "submitted_at": "2024-08-17",
+    "bid_amount": 580,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Stripe \u2192 Warehouse ETL. Daily incremental loads with freshness SLAs. Happy to share the case study `stripe-etl`.",
+    "case_study_ids": [
+      "stripe-etl"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-data_analyst-09",
+    "job_title": "Need help with Weekly Demand Forecast",
+    "submitted_at": "2024-09-18",
+    "bid_amount": 620,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Weekly Demand Forecast. MAPE 12% on top SKUs; informed purchasing. Happy to share the case study `prophet-demand`.",
+    "case_study_ids": [
+      "prophet-demand"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-data_analyst-10",
+    "job_title": "Need help with Data Quality GE Suite",
+    "submitted_at": "2024-10-19",
+    "bid_amount": 660,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Data Quality GE Suite. Blocked bad loads before dashboards broke. Happy to share the case study `ge-checks`.",
+    "case_study_ids": [
+      "ge-checks"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-data_analyst-11",
+    "job_title": "Need help with Finance Close Workbook",
+    "submitted_at": "2024-11-20",
+    "bid_amount": 700,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Finance Close Workbook. Cut close prep from 2 days to 4 hours. Happy to share the case study `excel-finance`.",
+    "case_study_ids": [
+      "excel-finance"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-data_analyst-12",
+    "job_title": "Need help with Ops Power BI Pack",
+    "submitted_at": "2024-12-21",
+    "bid_amount": 740,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: Ops Power BI Pack. SLA and backlog views for support leads. Happy to share the case study `powerbi-ops`.",
+    "case_study_ids": [
+      "powerbi-ops"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-data_analyst-13",
+    "job_title": "Need help with Event Taxonomy Cleanup",
+    "submitted_at": "2024-01-22",
+    "bid_amount": 780,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Event Taxonomy Cleanup. Normalized event names; clearer funnels. Happy to share the case study `segment-taxonomy`.",
+    "case_study_ids": [
+      "segment-taxonomy"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-data_analyst-14",
+    "job_title": "Need help with Simple LTV Model",
+    "submitted_at": "2024-02-23",
+    "bid_amount": 820,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Simple LTV Model. Segment LTV for paid acquisition decisions. Happy to share the case study `ltv-model`.",
+    "case_study_ids": [
+      "ltv-model"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  },
+  {
+    "proposal_id": "past-data_analyst-15",
+    "job_title": "Need help with Pipeline Lineage Doc",
+    "submitted_at": "2024-03-24",
+    "bid_amount": 860,
+    "outcome": "ignored",
+    "cover_letter_excerpt": "Relevant work: Pipeline Lineage Doc. Onboarding time for new analysts halved. Happy to share the case study `pipeline-lineage`.",
+    "case_study_ids": [
+      "pipeline-lineage"
+    ],
+    "notes": "No response after 7 days."
+  },
+  {
+    "proposal_id": "past-data_analyst-16",
+    "job_title": "Need help with NPS Survey Deep Dive",
+    "submitted_at": "2024-04-10",
+    "bid_amount": 900,
+    "outcome": "rejected",
+    "cover_letter_excerpt": "Relevant work: NPS Survey Deep Dive. Theme clustering surfaced top 3 drivers. Happy to share the case study `survey-analysis`.",
+    "case_study_ids": [
+      "survey-analysis"
+    ],
+    "notes": "Went with another freelancer on rate."
+  },
+  {
+    "proposal_id": "past-data_analyst-17",
+    "job_title": "Need help with Ads Attribution Rebuild",
+    "submitted_at": "2024-05-11",
+    "bid_amount": 940,
+    "outcome": "won",
+    "cover_letter_excerpt": "Relevant work: Ads Attribution Rebuild. Last-touch vs position-based comparison. Happy to share the case study `ads-attribution`.",
+    "case_study_ids": [
+      "ads-attribution"
+    ],
+    "notes": "Hired after one clarifying call."
+  },
+  {
+    "proposal_id": "past-data_analyst-18",
+    "job_title": "Need help with Inventory Health SQL",
+    "submitted_at": "2024-06-12",
+    "bid_amount": 980,
+    "outcome": "replied",
+    "cover_letter_excerpt": "Relevant work: Inventory Health SQL. Aging stock alerts; write-offs reduced. Happy to share the case study `inventory-sql`.",
+    "case_study_ids": [
+      "inventory-sql"
+    ],
+    "notes": "Client asked for timeline; no hire."
+  }
+]
