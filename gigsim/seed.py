@@ -272,15 +272,29 @@ def seed_jobs(clients: list[Client], target: int = 220) -> list[Job]:
 
 
 def seed_sample_messages(jobs: list[Job]) -> list[Message]:
+    """Seed enough client threads so Messages looks demo-rich locally and on Render."""
     msgs: list[Message] = []
-    for i, job in enumerate(jobs[:15], start=1):
+    n = 0
+    for job in jobs[:24]:
+        n += 1
+        tid = f"thread-{job.job_id}"
         msgs.append(
             Message(
-                message_id=_id("msg", i),
-                thread_id=f"thread-{job.job_id}",
+                message_id=_id("msg", n),
+                thread_id=tid,
                 job_id=job.job_id,
                 sender="client",
-                body=f"Thanks for applying to '{job.title}'. Can you clarify timeline?",
+                body=f"Thanks for applying to '{job.title}'. Can you clarify timeline and weekly hours?",
+            )
+        )
+        n += 1
+        msgs.append(
+            Message(
+                message_id=_id("msg", n),
+                thread_id=tid,
+                job_id=job.job_id,
+                sender="client",
+                body="Also share 1–2 relevant case studies if you have them — happy to review before a call.",
             )
         )
     return msgs

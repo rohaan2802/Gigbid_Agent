@@ -891,56 +891,109 @@ def _demo_message_threads() -> list[dict[str, Any]]:
     ]
 
 
-@router.get("/api/messages")
-async def ui_messages(user=CurrentUser):
-    import httpx
-
-    base = os.getenv("GIGSIM_BASE_URL", "http://localhost:8081")
-    token = os.getenv("GIGSIM_API_TOKEN", "gigsim-demo-token")
-    threads: list[dict[str, Any]] = []
+def _job_meta(job_id: str) -> tuple[str, str]:
+    """Resolve job title + client label from in-process GigSim when available."""
     try:
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.get(f"{base}/v1/messages", headers={"Authorization": f"Bearer {token}"})
+        from gigsim.store import STORE
+
+        job = STORE.jobs.get(job_id)
+        if not job:
+            return job_id or "Conversation", "Client"
+        title = job.title or job_id or "Conversation"
+        client_name = "Client"
+        client = STORE.clients.get(job.client_id) if getattr(job, "client_id", None) else None
+        if client is not None:
+            client_name = getattr(client, "display_name", None) or getattr(client, "name", None) or "Client"
+        return title, client_name
+    except Exception:  # noqa: BLE001
+        return job_id or "Conversation", "Client"
+
+
+def _threads_from_raw_messages(msgs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_thread: dict[str, list] = {}
+    for m in msgs or []:
+        tid = m.get("thread_id") or f"thread-{m.get('job_id')}"
+        by_thread.setdefault(tid, []).append(m)
+    threads: list[dict[str, Any]] = []
+    for tid, items in by_thread.items():
+        items_sorted = sorted(items, key=lambda x: x.get("created_at") or "")
+        last = items_sorted[-1]
+        job_id = last.get("job_id") or ""
+        title, client_name = _job_meta(job_id)
+        threads.append(
+            {
+                "thread_id": tid,
+                "job_id": job_id,
+                "job_title": last.get("job_title") or title,
+                "client_name": last.get("client_name") or client_name,
+                "unread": sum(1 for m in items_sorted if not m.get("read") and m.get("sender") == "client"),
+                "last_preview": (last.get("body") or "")[:120],
+                "updated_at": last.get("created_at") or _utcnow(),
+                "messages": [
+                    {
+                        "id": m.get("message_id") or f"m-{i}",
+                        "role": "client" if m.get("sender") == "client" else "freelancer",
+                        "body": m.get("body") or "",
+                        "created_at": m.get("created_at") or _utcnow(),
+                    }
+                    for i, m in enumerate(items_sorted)
+                ],
+                "suggested_reply": {
+                    "id": f"sug-{tid}",
+                    "body": "Thanks for the note — happy to walk through scope and share a short timeline.",
+                    "interview_slots": [
+                        "2026-12-02T10:00:00Z",
+                        "2026-12-03T15:00:00Z",
+                    ],
+                },
+                "pending_approval": True,
+            }
+        )
+    threads.sort(key=lambda t: t.get("updated_at") or "", reverse=True)
+    return threads
+
+
+def _load_gigsim_message_dicts() -> list[dict[str, Any]]:
+    """Prefer in-process STORE (Render single-service); fall back to HTTP GigSim."""
+    # 1) Same-process GigSim (mounted at /gigsim on Render)
+    try:
+        from gigsim.seed import run_seed
+        from gigsim.store import STORE
+
+        if not STORE.messages:
+            if not STORE.load():
+                run_seed(force=True)
+            elif not STORE.messages:
+                # Snapshot may exist with jobs but empty messages — reseed messages lightly
+                run_seed(force=True)
+        if STORE.messages:
+            return [m.model_dump() for m in STORE.messages.values()]
+    except Exception:  # noqa: BLE001
+        pass
+
+    # 2) HTTP (local run.py separate GigSim on :8081, or GIGSIM_BASE_URL)
+    try:
+        import httpx
+
+        base = os.getenv("GIGSIM_BASE_URL", "http://127.0.0.1:8081").rstrip("/")
+        token = os.getenv("GIGSIM_API_TOKEN", "gigsim-demo-token")
+        # Avoid self-HTTP deadlocks on Render when BASE points at this same service
+        # and STORE already failed — still try once with a short timeout.
+        with httpx.Client(timeout=8.0) as client:
+            resp = client.get(f"{base}/v1/messages", headers={"Authorization": f"Bearer {token}"})
             if resp.status_code == 200:
                 raw = resp.json()
                 msgs = raw.get("messages") if isinstance(raw, dict) else raw
-                by_thread: dict[str, list] = {}
-                for m in msgs or []:
-                    tid = m.get("thread_id") or f"thread-{m.get('job_id')}"
-                    by_thread.setdefault(tid, []).append(m)
-                for tid, items in by_thread.items():
-                    last = items[-1]
-                    threads.append(
-                        {
-                            "thread_id": tid,
-                            "job_id": last.get("job_id") or "",
-                            "job_title": last.get("job_title") or last.get("job_id") or "Conversation",
-                            "client_name": last.get("client_name") or "Client",
-                            "unread": 0,
-                            "last_preview": (last.get("body") or "")[:120],
-                            "updated_at": last.get("created_at") or _utcnow(),
-                            "messages": [
-                                {
-                                    "id": m.get("message_id") or f"m-{i}",
-                                    "role": "client" if m.get("sender") == "client" else "freelancer",
-                                    "body": m.get("body") or "",
-                                    "created_at": m.get("created_at") or _utcnow(),
-                                }
-                                for i, m in enumerate(items)
-                            ],
-                            "suggested_reply": {
-                                "id": f"sug-{tid}",
-                                "body": "Thanks for the note — happy to walk through scope and share a short timeline.",
-                                "interview_slots": [
-                                    "2026-12-02T10:00:00Z",
-                                    "2026-12-03T15:00:00Z",
-                                ],
-                            },
-                            "pending_approval": True,
-                        }
-                    )
+                return list(msgs or [])
     except Exception:  # noqa: BLE001
         pass
+    return []
+
+
+@router.get("/api/messages")
+async def ui_messages(user=CurrentUser):
+    threads = _threads_from_raw_messages(_load_gigsim_message_dicts())
+
     # Always keep rich demo threads visible for GCR / local demos
     demo_threads = _demo_message_threads()
     if not threads:
