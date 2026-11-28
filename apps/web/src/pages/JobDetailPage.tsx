@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { formatPct, formatUsd } from '../lib/format'
 import type { JobDetail } from '../types'
@@ -9,6 +9,8 @@ import { RiskBadge } from '../components/RiskBadge'
 
 export function JobDetailPage() {
   const { id = '' } = useParams()
+  const location = useLocation()
+  const fromPipeline = (location.state as { from?: string } | null)?.from === 'pipeline'
   const [job, setJob] = useState<JobDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -56,8 +58,11 @@ export function JobDetailPage() {
     <div className="animate-rise space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link to="/inbox" className="text-sm text-[var(--color-muted)] hover:text-[var(--color-teal-deep)]">
-            ← Inbox
+          <Link
+            to={fromPipeline ? '/pipeline' : '/inbox'}
+            className="text-sm text-[var(--color-muted)] hover:text-[var(--color-teal-deep)]"
+          >
+            ← {fromPipeline ? 'Pipeline' : 'Inbox'}
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <RiskBadge level={job.risk.level} flags={job.risk.flags} />

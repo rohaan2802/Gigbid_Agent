@@ -311,6 +311,23 @@
     margin: 0;
   }
 
+  /* Pipeline kanban: never let flex-grow squeeze columns on mobile back-nav */
+  .pipeline-board {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  .pipeline-column {
+    flex: 0 0 17rem;
+    width: 17rem;
+    min-width: 17rem;
+    max-width: 17rem;
+  }
+
   .back-to-top {
     animation: rise 280ms ease both;
   }
