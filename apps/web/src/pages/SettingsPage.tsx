@@ -13,6 +13,7 @@ export function SettingsPage() {
   const [githubLogin, setGithubLogin] = useState('')
   const [githubBusy, setGithubBusy] = useState(false)
   const [githubMsg, setGithubMsg] = useState<string | null>(null)
+  const [resetBusy, setResetBusy] = useState(false)
 
   async function load() {
     setLoading(true)
@@ -58,6 +59,35 @@ export function SettingsPage() {
     setMemory((prev) => prev.filter((m) => m.id !== id))
   }
 
+  async function resetDemo() {
+    if (
+      !window.confirm(
+        'Reset demo? Skipped jobs return to Inbox, settings + memory go back to defaults.',
+      )
+    ) {
+      return
+    }
+    setResetBusy(true)
+    setSaved(null)
+    try {
+      const res = await api.resetDemo()
+      setSettings({
+        ...res.settings,
+        llm_model: res.settings.llm_model || 'qwen/qwen-2.5-7b-instruct',
+        model_profile: res.settings.model_profile || 'open',
+        available_models: res.settings.available_models?.length
+          ? res.settings.available_models
+          : settings?.available_models || [],
+      })
+      setMemory(res.memory)
+      setSaved(res.message || 'Demo reset complete.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Demo reset failed')
+    } finally {
+      setResetBusy(false)
+    }
+  }
+
   async function importGithub() {
     const login = githubLogin.trim().replace(/^@/, '')
     if (!login) return
@@ -85,11 +115,25 @@ export function SettingsPage() {
 
   return (
     <div className="animate-rise space-y-8">
-      <header>
-        <h1 className="font-display text-3xl text-[var(--color-ink)]">Settings</h1>
-        <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Autonomy, budgets, accounts, and memory
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl text-[var(--color-ink)]">Settings</h1>
+          <p className="mt-1 text-sm text-[var(--color-muted)]">
+            Autonomy, budgets, accounts, and memory
+            {settings.skipped_job_count
+              ? ` · ${settings.skipped_job_count} job(s) currently skipped/hidden`
+              : ''}
+          </p>
+        </div>
+        <button
+          type="button"
+          data-testid="reset-demo"
+          disabled={resetBusy}
+          onClick={() => void resetDemo()}
+          className="border border-[var(--color-line)] px-4 py-2 text-sm font-semibold hover:border-[var(--color-danger)] hover:text-[var(--color-danger)] disabled:opacity-50"
+        >
+          {resetBusy ? 'Resetting…' : 'Reset demo'}
+        </button>
       </header>
 
       <section className="grid gap-6 lg:grid-cols-2">
@@ -121,7 +165,7 @@ export function SettingsPage() {
             </select>
             <span className="mt-1 block text-sm text-[var(--color-muted)]">
               {settings.llm_configured
-                ? 'OpenRouter key detected — selected model will be used for agent nodes.'
+                ? 'API key detected — open models via OpenRouter; paid need OpenRouter credits. Failover: OpenRouter → Gemini → offline.'
                 : 'No API key — agents run in offline heuristic mode until a key is set.'}
             </span>
           </label>
@@ -270,7 +314,9 @@ export function SettingsPage() {
       <section>
         <h2 className="font-display text-xl">Memory viewer</h2>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Items GigBid learned via promotion rules — delete anything you do not want kept.
+          Long-term preferences from promotion rules (plus demo seeds). Skip the same risk flag on
+          3 different jobs, or Mark won twice with overlapping skills, to promote new items. Delete
+          anything you do not want kept.
         </p>
         <ul className="mt-4 divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
           {memory.map((m) => (

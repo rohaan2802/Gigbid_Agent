@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { formatPct, formatUsd } from '../lib/format'
@@ -21,12 +21,21 @@ export function InboxPage() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<'all' | BidDecision>('all')
   const [skipping, setSkipping] = useState<string | null>(null)
+  const [searchInput, setSearchInput] = useState('')
+  const [activeQuery, setActiveQuery] = useState('')
+  const [searchNote, setSearchNote] = useState<string | null>(null)
+  const [skippedCount, setSkippedCount] = useState(0)
 
-  async function load() {
+  async function load(query = activeQuery) {
     setLoading(true)
     setError(null)
     try {
-      setJobs(await api.listJobs())
+      const [listed, settings] = await Promise.all([
+        api.listJobs(query || undefined),
+        api.getSettings().catch(() => null),
+      ])
+      setJobs(listed)
+      setSkippedCount(settings?.skipped_job_count ?? 0)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load inbox')
     } finally {
@@ -36,12 +45,29 @@ export function InboxPage() {
 
   useEffect(() => {
     void load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load only
   }, [])
 
   const visible = useMemo(
     () => (filter === 'all' ? jobs : jobs.filter((j) => j.recommended_action === filter)),
     [jobs, filter],
   )
+
+  async function runSearch(e?: FormEvent) {
+    e?.preventDefault()
+    const q = searchInput.trim()
+    setActiveQuery(q)
+    setSearchNote(q ? `Saved “${q}” under Settings → Saved searches` : null)
+    setLoading(true)
+    setError(null)
+    try {
+      setJobs(await api.listJobs(q || undefined))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to search jobs')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   async function skip(jobId: string) {
     setSkipping(jobId)
@@ -82,13 +108,62 @@ export function InboxPage() {
         </div>
       </header>
 
+      <form
+        onSubmit={(e) => void runSearch(e)}
+        className="mt-4 flex flex-wrap gap-2"
+        role="search"
+        aria-label="Search GigSim jobs"
+      >
+        <input
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Search GigSim jobs (e.g. python, rag, scam)…"
+          className="min-w-[16rem] flex-1 border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-2 text-sm"
+          data-testid="inbox-search"
+        />
+        <button
+          type="submit"
+          className="bg-[var(--color-ink)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)]"
+        >
+          Search
+        </button>
+        {activeQuery ? (
+          <button
+            type="button"
+            className="px-3 py-2 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)]"
+            onClick={() => {
+              setSearchInput('')
+              setActiveQuery('')
+              setSearchNote(null)
+              void load('')
+            }}
+          >
+            Clear
+          </button>
+        ) : null}
+      </form>
+      {searchNote ? (
+        <p className="mt-2 text-xs text-[var(--color-ok)]" role="status">
+          {searchNote}
+        </p>
+      ) : (
+        <p className="mt-2 text-xs text-[var(--color-muted)]">
+          Tip: skip 3 different jobs with the same risk flag (e.g. scam) → Memory promotes an avoid
+          rule. Same job cannot be skipped twice.
+        </p>
+      )}
+
       {loading ? <LoadingState label="Loading ranked jobs…" /> : null}
       {error ? <ErrorState detail={error} onRetry={() => void load()} /> : null}
 
       {!loading && !error && visible.length === 0 ? (
         <EmptyState
           title="No jobs in this view"
-          detail="Scout will queue new matches from your saved searches."
+          detail={
+            skippedCount > 0
+              ? `${skippedCount} job(s) you skipped are hidden (not deleted). Settings → Reset demo brings them back. Tip: “Skip” tab = recommended-skip jobs, not your skipped list.`
+              : 'Try another search, clear filters, or Settings → Reset demo. “Skip” tab shows recommended-skip jobs only.'
+          }
         />
       ) : null}
 

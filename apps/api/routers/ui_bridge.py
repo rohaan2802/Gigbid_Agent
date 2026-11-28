@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from agent.adapters import get_marketplace
 from agent.graphs.bid_graph import run_bid
-from agent.memory.store import MemoryStore
+from agent.memory import get_memory, maybe_promote, reset_memory_to_demo
 from apps.api.auth import USERS, CurrentUser, login, register_user
 from apps.api.db import get_run, get_setting, list_runs, new_id, save_run, set_setting, upsert_user
 from apps.api.schemas.models import LoginRequest, RegisterRequest
@@ -31,6 +31,13 @@ PERSONA_BACKEND_TO_UI["fullstack_web"] = "fullstack"
 
 _PROPOSALS: dict[str, dict[str, Any]] = {}
 _SKIPPED: set[str] = set()
+
+DEFAULT_SAVED_SEARCHES = [
+    {"id": "ss-1", "query": "python langchain rag", "schedule": "every 3h"},
+]
+DEFAULT_CONNECTED_ACCOUNTS = [
+    {"provider": "gigsim", "status": "connected"},
+]
 
 
 def _utcnow() -> str:
@@ -305,12 +312,47 @@ async def onboarding(body: OnboardingBody):
 
 
 @router.get("/api/jobs")
-async def ui_list_jobs(ranked: bool = True, limit: int = 40, user=CurrentUser):
+async def ui_list_jobs(
+    ranked: bool = True,
+    limit: int = 40,
+    q: str | None = None,
+    user=CurrentUser,
+):
     mp = get_marketplace()
+    query = (q or "").strip()
     try:
-        jobs = await mp.search_jobs("", limit=limit)
+        jobs = await mp.search_jobs(query, limit=limit)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=502, detail=f"marketplace unavailable: {exc}") from exc
+
+    # Default inbox was newest-only → all "normal", so Skip tab looked empty.
+    # Always merge planted risk jobs (scam / injection / unpaid_trial) into the list.
+    if not query:
+        seen = {j.get("job_id") for j in jobs if j.get("job_id")}
+        for kind in ("scam", "injection", "unpaid_trial"):
+            try:
+                extra = await mp.search_jobs("", limit=8, kind=kind)
+            except Exception:  # noqa: BLE001
+                extra = []
+            for j in extra:
+                jid = j.get("job_id")
+                if jid and jid not in seen:
+                    jobs.append(j)
+                    seen.add(jid)
+
+    # Persist Inbox search → Settings → Saved searches
+    if query:
+        searches = list(get_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES)) or [])
+        if not any(str(s.get("query", "")).lower() == query.lower() for s in searches):
+            searches.insert(
+                0,
+                {
+                    "id": new_id("ss"),
+                    "query": query,
+                    "schedule": "manual / inbox",
+                },
+            )
+            set_setting("saved_searches", searches[:20])
     out = []
     for job in jobs:
         if job["job_id"] in _SKIPPED:
@@ -318,7 +360,14 @@ async def ui_list_jobs(ranked: bool = True, limit: int = 40, user=CurrentUser):
         item = _inbox_from_job(job)
         out.append(item)
     if ranked:
-        out.sort(key=lambda j: (0 if j["recommended_action"] == "bid" else 1, -j["fit_score"], j["risk"]["score"]))
+        # bid → review → skip groups; within skip, highest risk first
+        order = {"bid": 0, "review": 1, "skip": 2}
+        out.sort(
+            key=lambda j: (
+                order.get(j["recommended_action"], 9),
+                -j["fit_score"] if j["recommended_action"] != "skip" else -j["risk"]["score"],
+            )
+        )
     return out
 
 
@@ -401,8 +450,59 @@ async def ui_job_detail(job_id: str, user=CurrentUser):
 
 @router.post("/api/jobs/{job_id}/skip")
 async def ui_skip(job_id: str, user=CurrentUser):
+    """Skip removes this job from inbox. Promotion counts *same risk_flag* across different jobs."""
     _SKIPPED.add(job_id)
-    return {"ok": True}
+    promoted = None
+    try:
+        mp = get_marketplace()
+        detail = await mp.get_job(job_id)
+        job = detail.get("job") or detail
+        inbox = _inbox_from_job(job if isinstance(job, dict) else {})
+        flags = (inbox.get("risk") or {}).get("flags") or []
+        risk_flag = flags[0] if flags else (job.get("kind") if isinstance(job, dict) else None)
+        if risk_flag:
+            promoted = maybe_promote(
+                get_memory(),
+                {
+                    "id": new_id("ep"),
+                    "job_id": job_id,
+                    "decision": "skip",
+                    "risk_flag": str(risk_flag),
+                    "summary": f"Skipped {job_id} ({risk_flag})",
+                    "created_at": _utcnow(),
+                },
+            )
+    except Exception:  # noqa: BLE001
+        pass
+    return {"ok": True, "promoted": promoted}
+
+
+class JobOutcomeBody(BaseModel):
+    outcome: str = "won"
+
+
+@router.post("/api/jobs/{job_id}/outcome")
+async def ui_job_outcome(job_id: str, body: JobOutcomeBody, user=CurrentUser):
+    """Demo: mark a job won so skill preferences can promote after 2 wins."""
+    mp = get_marketplace()
+    try:
+        detail = await mp.get_job(job_id)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    job = detail.get("job") or detail
+    skills = list((job or {}).get("required_skills") or [])[:5]
+    promoted = maybe_promote(
+        get_memory(),
+        {
+            "id": new_id("ep"),
+            "job_id": job_id,
+            "outcome": body.outcome,
+            "matched_skills": skills,
+            "summary": f"Outcome={body.outcome} on {job_id} skills={skills}",
+            "created_at": _utcnow(),
+        },
+    )
+    return {"ok": True, "promoted": promoted, "skills": skills}
 
 
 @router.get("/api/proposals/by-job/{job_id}")
@@ -667,14 +767,42 @@ async def ui_settings(user=CurrentUser):
         "model_profile": model_profile,
         "available_models": MODEL_OPTIONS,
         "llm_configured": bool(os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY")),
-        "saved_searches": get_setting(
-            "saved_searches",
-            [{"id": "ss-1", "query": "python langchain rag", "schedule": "every 3h"}],
-        ),
+        "saved_searches": get_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES)),
         "connected_accounts": get_setting(
             "connected_accounts",
-            [{"provider": "gigsim", "status": "connected"}],
+            list(DEFAULT_CONNECTED_ACCOUNTS),
         ),
+        "skipped_job_count": len(_SKIPPED),
+    }
+
+
+@router.post("/api/demo/reset")
+async def ui_demo_reset(user=CurrentUser):
+    """Restore demo defaults: un-skip jobs, reset settings + memory seeds."""
+    restored = len(_SKIPPED)
+    _SKIPPED.clear()
+    _PROPOSALS.clear()
+
+    default_model = os.getenv("OPENROUTER_MODEL", "qwen/qwen-2.5-7b-instruct")
+    set_setting("autonomy", "draft")
+    set_setting("weekly_connects_budget", 80)
+    set_setting("hourly_rate_usd", 45.0)
+    set_setting("minimum_project_budget_usd", 200.0)
+    set_setting("llm_model", default_model)
+    set_setting("model_profile", os.getenv("MODEL_PROFILE", "open"))
+    set_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES))
+    set_setting("connected_accounts", list(DEFAULT_CONNECTED_ACCOUNTS))
+    os.environ["OPENROUTER_MODEL"] = default_model
+
+    reset_memory_to_demo()
+    settings = await ui_settings(user)
+    memory = await ui_memory(user)
+    return {
+        "ok": True,
+        "restored_skipped_jobs": restored,
+        "settings": settings,
+        "memory": memory,
+        "message": f"Demo reset. {restored} skipped job(s) back in Inbox.",
     }
 
 
@@ -692,7 +820,7 @@ async def ui_settings_patch(body: SettingsPatch, user=CurrentUser):
 
 @router.get("/api/memory")
 async def ui_memory(user=CurrentUser):
-    store = MemoryStore()
+    store = get_memory()
     items = []
     for i, row in enumerate(store.data.get("promoted") or []):
         items.append(
@@ -729,7 +857,7 @@ async def ui_memory(user=CurrentUser):
 
 @router.delete("/api/memory/{item_id}")
 async def ui_memory_delete(item_id: str, user=CurrentUser):
-    store = MemoryStore()
+    store = get_memory()
     with store._lock:
         store.data["promoted"] = [r for r in store.data.get("promoted", []) if r.get("id") != item_id]
         if item_id.startswith("pref-"):

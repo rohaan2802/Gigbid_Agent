@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -67,7 +68,17 @@ async def github_to_case_studies(github_login: str, max_repos: int = 8) -> dict[
     headers = {
         "Accept": "application/vnd.github+json",
         "User-Agent": "GigBid-X3",
+        "X-GitHub-Api-Version": "2022-11-28",
     }
+    # Unauthenticated GitHub API = ~60 req/hr → 403 rate limit. Token raises quota.
+    token = (
+        os.getenv("GITHUB_TOKEN")
+        or os.getenv("GH_TOKEN")
+        or os.getenv("GITHUB_API_TOKEN")
+        or ""
+    ).strip()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     try:
         async with httpx.AsyncClient(timeout=25.0, headers=headers) as client:
             resp = await client.get(
@@ -76,6 +87,15 @@ async def github_to_case_studies(github_login: str, max_repos: int = 8) -> dict[
             )
             if resp.status_code == 404:
                 return {"error": "user_not_found", "github_login": github_login}
+            if resp.status_code == 403:
+                return {
+                    "error": (
+                        "GitHub rate limit (403). Set GITHUB_TOKEN (or GH_TOKEN) in env / Render, "
+                        "wait ~1 hour, then retry."
+                    ),
+                    "github_login": github_login,
+                    "cases": [],
+                }
             resp.raise_for_status()
             repos = resp.json()
             for repo in repos:

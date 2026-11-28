@@ -276,12 +276,35 @@ export const api = {
     )
   },
 
-  async listJobs(): Promise<InboxJob[]> {
+  async listJobs(query?: string): Promise<InboxJob[]> {
+    const q = (query || '').trim()
+    const qs = new URLSearchParams({ ranked: 'true' })
+    if (q) qs.set('q', q)
     return withFallback(
-      () => request<InboxJob[]>('/api/jobs?ranked=true'),
+      () => request<InboxJob[]>(`/api/jobs?${qs.toString()}`),
       async () => {
         await delay(200)
-        return [...mockInbox].sort((a, b) => b.fit_score - a.fit_score)
+        const all = [...mockInbox].sort((a, b) => b.fit_score - a.fit_score)
+        if (!q) return all
+        const needle = q.toLowerCase()
+        return all.filter(
+          (j) =>
+            j.title.toLowerCase().includes(needle) ||
+            j.description.toLowerCase().includes(needle),
+        )
+      },
+    )
+  },
+
+  async markJobOutcome(jobId: string, outcome: 'won' | 'lost' = 'won'): Promise<void> {
+    return withFallback(
+      () =>
+        request<void>(`/api/jobs/${encodeURIComponent(jobId)}/outcome`, {
+          method: 'POST',
+          body: { outcome },
+        }),
+      async () => {
+        await delay(150)
       },
     )
   },
@@ -534,6 +557,32 @@ export const api = {
       () => request<void>(`/api/memory/${encodeURIComponent(id)}`, { method: 'DELETE' }),
       async () => {
         await delay(150)
+      },
+    )
+  },
+
+  async resetDemo(): Promise<{
+    ok: boolean
+    restored_skipped_jobs: number
+    settings: SettingsState
+    memory: MemoryItem[]
+    message: string
+  }> {
+    return withFallback(
+      () =>
+        request('/api/demo/reset', {
+          method: 'POST',
+          body: {},
+        }),
+      async () => {
+        await delay(200)
+        return {
+          ok: true,
+          restored_skipped_jobs: 0,
+          settings: mockSettings,
+          memory: [...mockMemory],
+          message: 'Demo reset (mock).',
+        }
       },
     )
   },

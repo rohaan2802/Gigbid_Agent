@@ -12,6 +12,22 @@ export function JobDetailPage() {
   const [job, setJob] = useState<JobDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [wonMsg, setWonMsg] = useState<string | null>(null)
+  const [wonBusy, setWonBusy] = useState(false)
+
+  async function markWon() {
+    if (!job) return
+    setWonBusy(true)
+    setWonMsg(null)
+    try {
+      await api.markJobOutcome(job.job_id, 'won')
+      setWonMsg('Marked won — after 2 wins with overlapping skills, Memory promotes a preference.')
+    } catch (err) {
+      setWonMsg(err instanceof Error ? err.message : 'Failed to mark won')
+    } finally {
+      setWonBusy(false)
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -71,8 +87,22 @@ export function JobDetailPage() {
               Open studio
             </Link>
           ) : null}
+          <button
+            type="button"
+            disabled={wonBusy}
+            onClick={() => void markWon()}
+            className="border border-[var(--color-line)] px-3 py-2 text-sm font-semibold hover:border-[var(--color-teal)] disabled:opacity-50"
+            data-testid="mark-won"
+          >
+            {wonBusy ? 'Saving…' : 'Mark won (demo)'}
+          </button>
         </div>
       </div>
+      {wonMsg ? (
+        <p className="text-sm text-[var(--color-ok)]" role="status">
+          {wonMsg}
+        </p>
+      ) : null}
 
       <section>
         <h2 className="font-display text-xl">JobSpec</h2>

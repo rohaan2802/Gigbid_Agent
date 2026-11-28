@@ -52,8 +52,54 @@ class MemoryStore:
 _MEMORY: MemoryStore | None = None
 
 
+_DEMO_PROMOTED = [
+    {
+        "id": "mem-demo-style",
+        "kind": "style",
+        "content": "Prefer short openings; avoid “I am passionate about…”",
+        "created_at": "2026-11-10T09:00:00Z",
+        "source": "user_edit",
+    },
+    {
+        "id": "mem-demo-unpaid",
+        "kind": "preference",
+        "content": "Skip unpaid trials automatically when autonomy ≥ draft",
+        "created_at": "2026-11-11T12:00:00Z",
+        "source": "promotion_rule",
+    },
+    {
+        "id": "mem-demo-outcome",
+        "kind": "outcome",
+        "content": "Northwind hired after precision/recall-focused proposal",
+        "created_at": "2026-11-02T16:00:00Z",
+        "source": "pipeline_outcome",
+    },
+]
+
+
 def get_memory() -> MemoryStore:
     global _MEMORY
     if _MEMORY is None:
         _MEMORY = MemoryStore()
+        empty = (
+            not _MEMORY.data.get("promoted")
+            and not _MEMORY.data.get("episodes")
+            and not _MEMORY.data.get("preferences")
+        )
+        if empty:
+            for row in _DEMO_PROMOTED:
+                _MEMORY.add_promoted(row)
     return _MEMORY
+
+
+def reset_memory_to_demo() -> MemoryStore:
+    """Wipe episodes/prefs/promoted and restore demo seed cases."""
+    store = get_memory()
+    with store._lock:
+        store.data = {
+            "episodes": [],
+            "preferences": {},
+            "promoted": [dict(row) for row in _DEMO_PROMOTED],
+        }
+        store.save()
+    return store

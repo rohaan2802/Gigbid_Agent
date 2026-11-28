@@ -17,3 +17,4 @@ GEMINI_API_KEY=<your-gemini-key>
 OPENROUTER_MODEL=qwen/qwen-2.5-7b-instruct
 GEMINI_MODEL=gemini-2.0-flash
 LLM_PRIMARY=openrouter
+GITHUB_TOKEN=<github-pat-for-X3-import>

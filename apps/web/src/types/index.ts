@@ -268,6 +268,7 @@ export interface SettingsState {
   llm_configured?: boolean
   saved_searches: { id: string; query: string; schedule: string }[]
   connected_accounts: { provider: MarketplaceMode; status: string }[]
+  skipped_job_count?: number
 }
 
 export interface HealthStatus {
