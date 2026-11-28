@@ -64,19 +64,21 @@ export function SettingsPage() {
   async function resetDemo() {
     if (
       !window.confirm(
-        'Full demo reset? Settings, memory, pipeline seed, message drafts, skips, and local runs go back to start defaults.',
+        'Full demo reset? Settings, memory, pipeline, messages, skips, local runs, and X3 GitHub folders under data/personas/_github/ will be cleared.',
       )
     ) {
       return
     }
     setResetBusy(true)
     setSaved(null)
+    setGithubMsg(null)
+    setGithubLogin('')
     try {
       const res = await api.resetDemo()
       await load()
       setSaved(
         res.message ||
-          'Demo reset to start defaults (autonomy=draft, budgets/model/searches/memory restored).',
+          'Demo reset to start defaults (including X3 _github folders removed).',
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Demo reset failed')
@@ -399,7 +401,8 @@ export function SettingsPage() {
             ) : null}
             <p className="mt-2 text-xs text-[var(--color-muted)]">
               Files land under <code>data/personas/_github/&lt;username&gt;/</code> on this
-              machine (local PC or Render container) — not pushed to GitHub.
+              machine (local PC or Render container) — not pushed to GitHub. Settings →{' '}
+              <strong>Reset demo</strong> deletes those username folders too.
             </p>
           </div>
         </div>

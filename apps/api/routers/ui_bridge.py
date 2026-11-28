@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import os
+import shutil
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -25,6 +27,10 @@ from apps.api.db import (
     upsert_user,
 )
 from apps.api.schemas.models import LoginRequest, RegisterRequest
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_GITHUB_PERSONAS = _REPO_ROOT / "data" / "personas" / "_github"
+_DATA_INDEX = _REPO_ROOT / "data" / "index"
 
 router = APIRouter(tags=["ui"])
 
@@ -1205,9 +1211,40 @@ async def ui_toggle_upwork(body: UpworkConnectorBody, user=CurrentUser):
     }
 
 
+def _clear_x3_github_imports() -> dict[str, Any]:
+    """Remove X3 imports under data/personas/_github/<username>/ and matching RAG indexes."""
+    removed_users: list[str] = []
+    removed_indexes: list[str] = []
+
+    if _GITHUB_PERSONAS.exists():
+        for child in list(_GITHUB_PERSONAS.iterdir()):
+            if child.is_dir():
+                shutil.rmtree(child, ignore_errors=True)
+                removed_users.append(child.name)
+            elif child.is_file():
+                try:
+                    child.unlink()
+                except OSError:
+                    pass
+        # Keep empty _github folder (or recreate) so next import has a parent
+        _GITHUB_PERSONAS.mkdir(parents=True, exist_ok=True)
+
+    if _DATA_INDEX.exists():
+        for child in list(_DATA_INDEX.iterdir()):
+            if child.is_dir() and child.name.startswith("github_"):
+                shutil.rmtree(child, ignore_errors=True)
+                removed_indexes.append(child.name)
+
+    return {
+        "removed_github_users": removed_users,
+        "removed_rag_indexes": removed_indexes,
+        "removed_count": len(removed_users),
+    }
+
+
 @router.post("/api/demo/reset")
 async def ui_demo_reset(user=CurrentUser):
-    """Full demo reset: skips, caches, settings, memory, messages extras, pipeline seed, runs."""
+    """Full demo reset: skips, caches, settings, memory, messages, pipeline, runs, X3 _github folders."""
     restored = len(_SKIPPED)
     _SKIPPED.clear()
     _PROPOSALS.clear()
@@ -1224,19 +1261,25 @@ async def ui_demo_reset(user=CurrentUser):
 
     wiped = clear_runs_and_proposals()
     reset_memory_to_demo()
+    x3 = _clear_x3_github_imports()
     settings = await ui_settings(user)
     memory = await ui_memory(user)
+    n_x3 = int(x3.get("removed_count") or 0)
     return {
         "ok": True,
         "restored_skipped_jobs": restored,
         "cleared_runs": wiped.get("runs", 0),
         "cleared_proposals": wiped.get("proposals", 0),
+        "cleared_x3_github": x3,
         "settings": settings,
         "memory": memory,
         "defaults": defaults,
         "message": (
-            f"Full demo reset (settings/memory/pipeline/messages/skips). "
-            f"Restored {restored} skipped job(s); cleared {wiped.get('runs', 0)} runs."
+            f"Full demo reset (settings/memory/pipeline/messages/skips/X3). "
+            f"Restored {restored} skipped job(s); cleared {wiped.get('runs', 0)} runs; "
+            f"removed {n_x3} X3 GitHub folder(s)"
+            + (f" ({', '.join(x3.get('removed_github_users') or [])})" if n_x3 else "")
+            + "."
         ),
     }
 
