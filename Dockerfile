@@ -4,6 +4,9 @@ WORKDIR /web
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 COPY apps/web/ ./
+# Same-origin API (UI + FastAPI on one Render URL) — do not bake localhost
+ENV VITE_API_URL=
+ENV VITE_USE_MOCKS=false
 RUN npm run build
 
 FROM python:3.12-slim-bookworm

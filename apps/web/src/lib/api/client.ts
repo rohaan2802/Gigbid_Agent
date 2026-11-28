@@ -38,7 +38,16 @@ import {
   mockUser,
 } from './mock'
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:8000'
+/** Same-origin on Render (empty); local Vite defaults to API on :8000 */
+function resolveApiBase(): string {
+  const raw = import.meta.env.VITE_API_URL as string | undefined
+  if (raw !== undefined && String(raw).trim() !== '') {
+    return String(raw).replace(/\/$/, '')
+  }
+  if (import.meta.env.PROD) return ''
+  return 'http://127.0.0.1:8000'
+}
+const API_BASE = resolveApiBase()
 const FORCE_MOCKS = String(import.meta.env.VITE_USE_MOCKS ?? 'false').toLowerCase() === 'true'
 
 type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE'
@@ -183,7 +192,14 @@ export const api = {
       setAuthToken(data.token)
       return data
     } catch (err) {
-      throw new Error(authDetail(err, 'API not running. Start with run.py so GigSim+API are up.'))
+      throw new Error(
+        authDetail(
+          err,
+          import.meta.env.PROD
+            ? 'Cannot reach API. Refresh the page or check the Render service is live.'
+            : 'API not running. Start with run.py so GigSim+API are up.',
+        ),
+      )
     }
   },
 
@@ -216,7 +232,14 @@ export const api = {
       if (err instanceof ApiError && err.status === 409) {
         throw new Error('Account already exists — use Sign in.')
       }
-      throw new Error(authDetail(err, 'API not running. Start with run.py so accounts save to data/gigbid.db.'))
+      throw new Error(
+        authDetail(
+          err,
+          import.meta.env.PROD
+            ? 'Cannot reach API. Refresh the page or check the Render service is live.'
+            : 'API not running. Start with run.py so accounts save to data/gigbid.db.',
+        ),
+      )
     }
   },
 
