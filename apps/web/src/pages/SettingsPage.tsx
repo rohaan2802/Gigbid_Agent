@@ -95,8 +95,11 @@ export function SettingsPage() {
       if (res.error) {
         setGithubMsg(`Failed: ${res.error}`)
       } else {
+        const where = res.saved_to
+          ? ` Saved on server at: ${res.saved_to}`
+          : ''
         setGithubMsg(
-          `Imported ${res.cases?.length ?? 0} case studies from @${res.github_login} (X3).`,
+          `Imported ${res.cases?.length ?? 0} case studies from @${res.github_login} (X3).${where}`,
         )
       }
     } catch (err) {
@@ -381,10 +384,18 @@ export function SettingsPage() {
               </button>
             </div>
             {githubMsg ? (
-              <p className="mt-2 text-sm text-[var(--color-ok)]" role="status">
+              <p
+                className="mt-2 break-all text-sm text-[var(--color-ok)]"
+                role="status"
+                data-testid="github-import-status"
+              >
                 {githubMsg}
               </p>
             ) : null}
+            <p className="mt-2 text-xs text-[var(--color-muted)]">
+              Files land under <code>data/personas/_github/&lt;username&gt;/</code> on this
+              machine (local PC or Render container) — not pushed to GitHub.
+            </p>
           </div>
         </div>
       </section>
