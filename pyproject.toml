@@ -43,6 +43,7 @@ postgres = [
 gigbid-api = "apps.api.main:run"
 gigsim = "gigsim.app:run"
 gigbid-worker = "worker.scout:run"
+gigbid-portfolio-mcp = "mcp_servers.portfolio.server:main"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]

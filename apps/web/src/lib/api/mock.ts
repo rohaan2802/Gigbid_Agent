@@ -478,23 +478,33 @@ export const mockSettings: SettingsState = {
   weekly_connects_budget: 60,
   hourly_rate_usd: 35,
   minimum_project_budget_usd: 200,
-  llm_model: 'qwen/qwen-2.5-7b-instruct',
+  llm_model: 'qwen/qwen3.8-flash',
   model_profile: 'open',
   llm_configured: false,
   available_models: [
-    { id: 'qwen/qwen-2.5-7b-instruct', label: 'Qwen 2.5 7B (open / fast)', profile: 'open' },
-    { id: 'google/gemini-2.0-flash-001', label: 'Gemini 2.0 Flash', profile: 'open' },
+    { id: 'qwen/qwen3.8-flash', label: 'Qwen3.8 Flash (open / fast)', profile: 'open' },
+    { id: 'meta-llama/llama-3.1-8b-instruct', label: 'Llama 3.1 8B (open)', profile: 'open' },
+    { id: 'google/gemini-2.5-flash', label: 'Gemini 2.5 Flash', profile: 'open' },
     { id: 'openai/gpt-4o-mini', label: 'GPT-4o mini (paid)', profile: 'paid' },
-    { id: 'anthropic/claude-3.5-sonnet', label: 'Claude 3.5 Sonnet (paid)', profile: 'paid' },
+    { id: 'anthropic/claude-sonnet-5', label: 'Claude Sonnet 5 (paid)', profile: 'paid' },
   ],
   saved_searches: [
-    { id: 'ss-1', query: 'python scikit-learn classification', schedule: 'every 4h' },
-    { id: 'ss-2', query: 'pandas etl junior', schedule: 'every 8h' },
+    { id: 'ss-1', query: 'python langchain rag', schedule: 'every 3h' },
+    { id: 'ss-2', query: 'scikit-learn churn prediction', schedule: 'daily' },
+    { id: 'ss-3', query: 'NLP ticket classifier', schedule: 'every 6h' },
   ],
   connected_accounts: [
     { provider: 'gigsim', status: 'connected' },
     { provider: 'upwork', status: 'not_connected' },
   ],
+  marketplace_mode: 'gigsim',
+  portfolio_mcp: {
+    package: 'gigbid-portfolio-mcp',
+    repo: 'https://github.com/rohaan2802/Gigbid_Agent',
+    local: 'python -m mcp_servers.portfolio.server',
+    uvx: 'uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp',
+    tools: ['search_evidence', 'get_case_study', 'list_skills', 'github_to_case_studies'],
+  },
 }
 
 export const mockMemory: MemoryItem[] = [

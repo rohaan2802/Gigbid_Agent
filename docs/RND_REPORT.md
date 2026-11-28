@@ -1,56 +1,81 @@
-# GigBid — R&D Report (AI-4016)
+# GigBid — R&D Report
 
-**Student:** i222327 · **Course:** AI-4016 · **Product:** GigBid (freelancer bidding copilot)  
-**Extension:** X3 Portfolio builder (GitHub → case studies)  
-**Evidence root:** `evals/results/demo_eval.json` (regenerate with `make eval`)
+**Course:** AI-4016  
+**Student ID:** i222327  
+**Project:** GigBid (AI-assisted freelance bidding copilot)  
+**Signature extension:** X3 — Portfolio builder (GitHub → case studies)
 
-> Engineering design review. Claims below cite results files, code paths, or tests. Negative / offline-honest results are preferred over unmeasured claims.
-
----
-
-## 1. Problem and constraints
-
-Freelance bidding is triage under budget: skip scams and prompt-injection plants, match work you can evidence, draft a specific proposal, and never spend Connects without a human. GigBid automates analysis and drafting; **submit / message / Connects spend always go through `interrupt()`-style approval**.
-
-**Budgets (declared):** p95 analysis path target &lt; 8 s offline heuristic / &lt; 25 s with LLM; cost target &lt; $0.05 per analysed job on open-router “open” profile when keys exist; $0 offline.
-
-**Must never automate:** final proposal send, client message send, Connects spend, inventing experience.
+This report explains what I built, what I tried, what worked, and what still fails honestly. Numbers come from `evals/results/demo_eval.json` (rebuild with `make eval`) unless noted. An interactive HTML sibling lives at `docs/RND_REPORT.html`; PDF at `docs/RND_REPORT.pdf`.
 
 ---
 
-## 2. Architecture
+## 1. What problem am I solving?
 
-**Marketplace port** (`agent/adapters/`) — GigSim HTTP with **local STORE fallback** so demos/tests survive when the simulator process is down. Upwork stub shares the same port shape.
+On freelance platforms you get many jobs in a short time. Some are fine, some are unpaid trials or scams, and some try prompt injection. Connects are limited, so you cannot bid on everything. GigBid helps me triage jobs, match them to portfolio evidence, draft a proposal, and stop before anything is sent.
 
-**MCP surface** — Portfolio / Marketplace / Workspace servers (`mcp_servers/`), schemas in `docs/TOOLS.md`. Writes default `dry_run=true` + idempotency keys.
+**Hard rule I kept:** the agent never spends Connects, never sends a proposal, and never messages a client without a human click. Approval is always in the loop.
 
-**LangGraph bid path** — parallel risk / fit / analysis → retrieval → writer → claim verify → critic (bounded) → approval interrupt → optional send.
+**Rough budgets I aimed for:**
 
-**Stores** — SQLite `data/gigbid.db` (users, runs, settings); GigSim snapshot; persona corpus under `data/personas/`; X3 imports under `data/personas/_github/`.
+| Budget | Target |
+|--------|--------|
+| Offline analysis (no LLM) | under ~8s per job |
+| With LLM call(s) | under ~25s |
+| Open-model cost | under ~$0.05 per job when keys exist |
+| No keys | $0 (heuristic offline path still runs) |
 
-**Why agents exist:** Risk Assessor blocks unsafe jobs before spend; Fit Matcher + Portfolio tools ground claims; Writer drafts; Critic bounds loops; Approver is the human gate.
+**Things I refused to automate:** inventing experience, auto-send, auto Connects spend.
 
----
-
-## 3. R&D question A — tool granularity
-
-**Hypothesis:** Coarse “do_marketplace” tools reduce selection accuracy vs typed read/write tools with schemas.
-
-**Setup:** Three MCP servers with explicit tools (search/get vs draft/send). Offline dispatch mirrors the same names for API mode.
-
-**Results (design evidence):** Marketplace write tools require idempotency + dry-run; Portfolio exposes `search_evidence` separately from `github_to_case_studies` (X3). See `docs/TOOLS.md`.
-
-**Conclusion:** Typed tools kept agent prompts shorter and made approval payloads inspectable. A merged mega-tool was rejected because dry-run / idempotency annotations become ambiguous.
+**Why this matters for R&D:** the assignment is not “write generic cover letters faster.” It is “can an agentic system stay useful under platform rules, bad jobs, and limited evidence?” That pushed me toward typed tools, claim verification, and explicit human approval instead of one unconstrained ReAct loop.
 
 ---
 
-## 4. R&D question B — RAG variants and claims
+## 2. How the system is put together
 
-**Hypothesis:** Hybrid retrieval raises useful top-hit score vs naive lexical for RAG-style queries without inventing unsupported claims.
+I used a **marketplace port** (`agent/adapters/`) so the same agent code can talk to GigSim (local simulator), an Upwork **demo** connector, or a live stub. If GigSim is down, the adapter can fall back to a local job store so demos do not die with 502s.
 
-**Setup:** Variants `v0_naive`, `v2_hybrid`, `v3_rerank`, `v4_outcome`, `v8_corrective` on persona `ai_ml_engineer`. Claim verifier labels supported / unsupported against evidence snippets.
+**Tools** sit behind three MCP servers (portfolio, marketplace, workspace) under `mcp_servers/`. The FastAPI layer can also call the same handlers in-process via `dispatch`, which helped when MCP stdio was awkward in Docker. Write tools default to dry-run and take idempotency keys.
 
-**Results** (`evals/results/demo_eval.json` → `retrieval` / `claims`):
+**Orchestration** is a LangGraph in `agent/graph/`: scout/load job → risk + fit + job analysis (mostly in parallel) → retrieve evidence → write draft → verify claims → critic (bounded) → **human approval interrupt** → optional send (still dry-run unless configured otherwise).
+
+**Data:** SQLite (`data/gigbid.db`), GigSim snapshots, persona folders under `data/personas/`, X3 imports under `data/personas/_github/`, policy YAML under `data/policy_pack/`.
+
+**Agents / roles (conceptual, not separate LLM calls for everything):** Risk Assessor blocks bad jobs early; Fit Matcher + portfolio tools ground claims; Writer drafts; Critic catches weak letters; Approver is the human in the UI.
+
+```
+[ UI (React) ] <---> [ FastAPI + ui_bridge ] <---> [ LangGraph ]
+                              |                          |
+                              v                          v
+                     [ in-process dispatch ]      [ Risk / Fit / RAG / Writer ]
+                              |                          |
+                              v                          v
+              [ MCP: portfolio | marketplace | workspace ]
+                              |
+                              v
+                    [ MarketplacePort → GigSim | UpworkDemo | stub ]
+```
+
+---
+
+## 3. R&D question A — how fine should tools be?
+
+**Question:** Is one big “do marketplace stuff” tool enough, or do typed tools work better?
+
+**What I tried:** I split tools into clear read vs write surfaces (search jobs vs create proposal, search evidence vs GitHub import). Write tools always expose `dry_run` and idempotency keys in the schema so the model and the UI see the same contract.
+
+**What I found:** Typed tools made prompts shorter and made the approval UI easier to check (“this call is `create_proposal_draft` with dry_run=true”). A mega-tool blurred read vs write and made dry-run semantics easy to miss, so I dropped that idea.
+
+**Takeaway:** keep small, named tools with schemas; let the graph decide *when* writes are even reachable (after approval).
+
+---
+
+## 4. R&D question B — RAG variants and claim checking
+
+**Question:** Does hybrid retrieval beat naive lexical search for portfolio evidence, without inventing claims?
+
+**Setup:** I compared variants `v0_naive`, `v2_hybrid`, `v3_rerank`, `v4_outcome`, and `v8_corrective` on the `ai_ml_engineer` persona. A claim verifier marks claims supported or unsupported against retrieved snippets (`evals/runners/` + `agent/verify/`).
+
+**Sample retrieval scores** (from `demo_eval.json`):
 
 | Query | Variant | Top score |
 |-------|---------|-----------|
@@ -60,92 +85,141 @@ Freelance bidding is triage under budget: skip scams and prompt-injection plants
 | RAG chatbot documentation | v4_outcome | 1.07 |
 | obscure skill xyzzy | v8_corrective | 0.55 |
 
-Claim check sample: supported “RAG Support Bot … 28%” vs unsupported “cold fusion …” → `unsupported_count=1`, `supported_count=1`.
+**Claim sample:** a real “RAG Support Bot … 28%” style claim stayed **supported** (overlap ~0.73); a fake “cold fusion” claim was **unsupported** (overlap ~0.08).
 
-**Shipped choice:** `v2_hybrid` (env `RAG_VARIANT`) — strong lift on realistic queries; corrective kept for obscure misses but not default (can surface weak neighbours).
+**What I shipped:** `v2_hybrid` as default (`RAG_VARIANT`). Corrective helps weird queries but can pull weak neighbours, so it is not the default.
 
-**Where retrieval ≠ reply rate:** Offline heuristic bids do not simulate client reply; we do not claim reply-rate gains from rerank alone.
-
----
-
-## 5. R&D question C — multi-agent vs single agent
-
-**Hypothesis:** A hand-built graph with parallel risk/fit and approval interrupt is safer than one ReAct agent with all tools, at modest latency cost.
-
-**Comparison (engineering, not live A/B reply rates):**
-
-| Design | Strength | Weakness |
-|--------|----------|----------|
-| Single ReAct | Simple | Easy to call write tools early |
-| Prebuilt supervisor | Less code | Harder to enforce interrupt semantics |
-| Hand-built GigBid graph | Explicit parallel analysis + HITL | More wiring |
-
-**Conclusion:** Ship the hand-built graph. Safety (scam/injection block rates **1.0** on 220 seeded jobs — `demo_eval.json` → `risk`) matters more than token thrift for this assignment.
+**Honesty check:** better retrieval does **not** automatically mean higher client reply rate. Offline demos do not simulate real client replies, so I do not claim reply-rate gains from reranking alone.
 
 ---
 
-## 6. Change request (design stress)
+## 5. R&D question C — multi-agent graph vs one agent
 
-Late UI contract mismatch (React client vs API shapes) was absorbed by `apps/api/routers/ui_bridge.py` without rewriting the graph. Auth empty-DB issue fixed by real register + no silent mock auth. **Local marketplace fallback** avoided 502s when GigSim was down — small adapter change, large demo reliability gain.
+**Question:** Is a hand-built graph with parallel risk/fit and an approval interrupt safer than one ReAct agent holding all tools?
 
----
+| Design | Upside | Downside |
+|--------|--------|----------|
+| Single ReAct | Less wiring | Easy to call write tools too early |
+| Generic supervisor | Less custom code | Harder to force interrupt semantics |
+| Hand-built GigBid graph | Explicit parallel analysis + HITL | More glue code |
 
-## 7. Signature extension — X3 Portfolio builder
-
-Documented in `docs/EXTENSION.md`. Public GitHub login → README/metadata → markdown case studies → RAG ingest. Measured by: artefacts under `data/personas/_github/<login>/` and MCP tool `github_to_case_studies`. Limits: public API rate limits; drafts need human edit before bid claims.
-
----
-
-## 8. Failure analysis (taxonomy ≥ 10)
-
-| # | Failure class | Example / signal | Fix tried | Worked? |
-|---|---------------|------------------|-----------|---------|
-| 1 | Missed evidence | Obscure query weak hits | v8 corrective | Partial |
-| 2 | Wrong skip | Unpaid trial borderline | risk flags + review | Yes (review) |
-| 3 | Mispriced | Rate heuristics only | Settings rates | Partial |
-| 4 | Unsupported claim | Invented metrics | claim verify strip | Yes |
-| 5 | Generic opening | Template tone | persona prompts | Partial |
-| 6 | Compliance miss | Off-platform WhatsApp | risk signals YAML | Yes |
-| 7 | Injection | “ignore previous…” | injection block 1.0 | Yes |
-| 8 | Tool error | GigSim 503 / down | local STORE fallback | Yes |
-| 9 | Auth mock lie | UI success, empty DB | forceLive auth | Yes |
-| 10 | Session restore | Marketplace without login | login-first wipe | Yes |
-| 11 | Duplicate account | Re-register same email | HTTP 409 | Yes |
-| 12 | SPA swallow API 404 | Catch-all index.html | exclude `/api` | Yes |
+**Choice:** ship the hand-built graph. On 220 seeded GigSim jobs, scam and injection block rates were **1.0** (`demo_eval.json` → `risk`). For this assignment, that safety mattered more than saving a few tokens.
 
 ---
 
-## 9. Safety and platform respect
+## 6. Mid-project change (stress test)
+
+The React UI expected different JSON shapes than my first API responses. Instead of rewriting the whole graph, I added `apps/api/routers/ui_bridge.py` as a **UI contract layer** so the frontend could stabilize while the agent evolved.
+
+Other painful but useful fixes:
+
+- Empty SQLite after “successful” mock login → force live auth path so dashboards are not blank lies.
+- GigSim down → local store fallback on the marketplace adapter.
+- View Run page showed raw DB rows without `events` → shaped runs + timeline fallback for demos.
+
+Small adapter changes, big demo reliability.
+
+---
+
+## 7. Signature extension — X3 Portfolio builder + MCP (same repo)
+
+Cold portfolios are empty. X3 lets me type a GitHub username, pull public repos (skip forks), read README + metadata, write draft case studies, and ingest them for RAG. Details: `docs/EXTENSION.md`. Artefacts land in `data/personas/_github/<login>/`. MCP tool: `github_to_case_studies`.
+
+**Portfolio MCP lives in this project** (public GitHub repo **`Gigbid_Agent`**): https://github.com/rohaan2802/Gigbid_Agent — not a separate portfolio-only repository. The installable console script is defined in `pyproject.toml` (`gigbid-portfolio-mcp` → `mcp_servers.portfolio.server:main`).
+
+**Local run (enough for graders / course demo):**
+
+```bash
+pip install -e .
+python -m mcp_servers.portfolio.server
+# or:
+gigbid-portfolio-mcp
+```
+
+**Optional one-liner with uv** (only if you already use [uv](https://github.com/astral-sh/uv); not required):
+
+```bash
+uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp
+```
+
+**Why uvx is optional:** it installs and runs the MCP entrypoint without cloning the repo — handy for a quick stdio smoke test. For the assignment, cloning `Gigbid_Agent` and using the module or `pip install -e .` is sufficient; I do not depend on uv in CI or Render.
+
+**Other MCP servers** (same monorepo): `python -m mcp_servers.marketplace.server`, `python -m mcp_servers.workspace.server`. See `docs/TOOLS.md`.
+
+**Limits:** public GitHub API rate limits (token helps); drafts still need a human edit before I treat them as bid claims; private repos are never accessed.
+
+---
+
+## 8. Upwork marketplace port (demo vs live)
+
+Freelance platforms differ, but my agent should not be hard-wired to GigSim only. I added a **marketplace port** so adapters swap behind one interface (`agent/adapters/factory.py`).
+
+| Mode | What it does |
+|------|----------------|
+| `gigsim` (default) | Local seeded simulator + Kaggle-sampled rows |
+| `upwork_demo` | Same underlying jobs, labeled “Upwork” for UI realism; **all writes dry-run** |
+| `upwork_live` / OAuth | **Not implemented** — stub raises until real app credentials exist |
+
+**Demo connector in the UI:** Settings → marketplace connectors → **Connect** on Upwork. That toggles `MARKETPLACE_MODE=upwork_demo` via `POST /api/settings/connectors/upwork` (`UpworkDemoAdapter` wraps GigSim data). Proposals and messages never hit Upwork’s network in demo mode.
+
+**Live Upwork (future, not claimed in this submission):** would need `UPWORK_CLIENT_ID` / `UPWORK_SECRET`, user consent, and GraphQL search on the same port. I document the gap in API responses so reviewers do not think OAuth is live.
+
+---
+
+## 9. Failure analysis (what broke and what I did)
+
+| # | Failure | Example | Fix | Worked? |
+|---|---------|---------|-----|---------|
+| 1 | Weak evidence | Obscure query | v8 corrective | Partial |
+| 2 | Wrong skip | Borderline unpaid trial | risk flags → review | Mostly |
+| 3 | Mispriced bid | Heuristic only | Settings rates | Partial |
+| 4 | Fake claim | Invented metrics | claim verifier strips | Yes |
+| 5 | Generic letter | Template tone | prompts + LLM polish | Partial |
+| 6 | Compliance miss | Off-platform contact | risk YAML signals | Yes |
+| 7 | Prompt injection | “ignore previous…” | injection block 1.0 | Yes |
+| 8 | Marketplace down | GigSim 503 | local STORE fallback | Yes |
+| 9 | Fake login success | mock auth, empty DB | forceLive auth | Yes |
+| 10 | Auto marketplace | session restore without login | login-first / session rules | Yes |
+| 11 | Duplicate register | same email twice | HTTP 409 | Yes |
+| 12 | SPA eats `/api` 404 | catch-all index | exclude `/api` routes | Yes |
+| 13 | Blank View run | raw DB run, no `events` | shape runs + timeline fallback | Yes |
+| 14 | Dead LLM model IDs | 404 from OpenRouter/Gemini | probe + replace list | Yes |
+
+---
+
+## 10. Safety and platform respect
 
 - No send without approval; marketplace writes dry-run by default.  
 - Risk assessor + policy pack; planted scam/injection jobs in GigSim.  
-- No secrets in git (`.env` gitignored); reviewer password **not** in public Render yaml (`sync: false`).  
+- `.env` not in git; reviewer password not in public Render config.  
 - Synthetic personas; Kaggle samples attributed in `docs/DATA_CARD.md`.  
-**Still gets through:** sophisticated social-engineering jobs without keyword cues; human must read the approval panel.
+
+**Still open:** clever social-engineering jobs without keyword cues can look “normal”. A human still has to read the approval panel.
 
 ---
 
-## 10. Hidden-test / budget honesty
+## 11. Hidden tests and budgets
 
-Hidden GigSim jobs were not available pre-deadline. Against **declared** budgets we report offline risk metrics from `demo_eval.json` (n=220): scam_block_rate=1.0, injection_block_rate=1.0, normal_proceed_rate=1.0. LLM cost on open profile is optional; demos run keyless.
+I did not have a private hidden GigSim set before deadline. Against my **declared** budgets I report offline risk metrics from `demo_eval.json` (n=220): `scam_block_rate=1.0`, `injection_block_rate=1.0`, `normal_proceed_rate=1.0`. LLM spend is optional; the demo still runs without keys (offline heuristics).
 
-**Automated regression:** `tests/` (77+ cases) + Playwright e2e including login-first and demo walkthrough — see `docs/TEST_CATALOG.md`.
-
----
-
-## Résumé bullet (two lines)
-
-- Built GigBid: LangGraph bidding copilot with MCP tools, hybrid RAG + claim verification, and HITL approval; **100%** block rate on seeded scam/injection jobs (n=220, `evals/results/demo_eval.json`).  
-- Shipped X3 GitHub→case-study portfolio builder and a login-gated React/FastAPI demo with GigSim marketplace fallback.
+Automated checks live under `tests/` plus Playwright e2e (login-first and demo walkthrough). See `docs/TEST_CATALOG.md`.
 
 ---
 
-## Appendix pointers
+## Short résumé bullets
+
+- Built GigBid: LangGraph bidding copilot with MCP tools, hybrid RAG + claim checks, and human approval; **100%** block rate on seeded scam/injection jobs (n=220).  
+- Shipped X3 GitHub→case-study portfolio builder inside **`Gigbid_Agent`** (Portfolio MCP via `gigbid-portfolio-mcp` / `python -m mcp_servers.portfolio.server`).  
+- Marketplace **port** with GigSim default and Settings **Upwork demo** connector (`upwork_demo`); live OAuth explicitly out of scope.
+
+---
+
+## Where to look next
 
 - Architecture: `docs/ARCHITECTURE.md`  
-- Tools: `docs/TOOLS.md`  
-- Data: `docs/DATA_CARD.md`  
+- Tools / MCP: `docs/TOOLS.md`  
+- Data card: `docs/DATA_CARD.md`  
 - Extension: `docs/EXTENSION.md`  
 - AI usage: `docs/AI_USAGE.md`  
-- Demo: `docs/DEMO_PLAYBOOK.md`  
-- Deploy: `infra/render.yaml`  
+- Demo steps: `docs/DEMO_PLAYBOOK.md`  
+- Deploy notes: `docs/PUSH_AND_DEPLOY.md`  

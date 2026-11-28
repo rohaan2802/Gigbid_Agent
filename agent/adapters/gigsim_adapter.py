@@ -78,6 +78,8 @@ class GigSimAdapter:
         return out
 
     async def get_job(self, job_id: str) -> dict[str, Any]:
+        from agent.adapters.demo_jobs import demo_job_as_marketplace
+
         try:
             async with httpx.AsyncClient(timeout=5.0) as client:
                 resp = await client.get(
@@ -88,11 +90,17 @@ class GigSimAdapter:
         except Exception:
             store = self._local_store()
             job = store.jobs.get(job_id)
-            if not job:
-                raise KeyError(f"job not found: {job_id}") from None
-            d = self._job_dict(job)
-            client = store.clients.get(d.get("client_id")) if hasattr(store, "clients") else None
-            return {"job": d, "client": self._job_dict(client) if client else None}
+            if job:
+                d = self._job_dict(job)
+                client = store.clients.get(d.get("client_id")) if hasattr(store, "clients") else None
+                # Prefer embedded client name when store client missing
+                if not client and isinstance(d.get("client"), dict):
+                    client = d["client"]
+                return {"job": d, "client": self._job_dict(client) if client else None}
+            demo = demo_job_as_marketplace(job_id)
+            if demo:
+                return demo
+            raise KeyError(f"job not found: {job_id}") from None
 
     async def get_client_history(self, client_id: str) -> dict[str, Any]:
         try:

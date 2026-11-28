@@ -100,7 +100,7 @@ export function Layout() {
               type="button"
               onClick={() => {
                 logout()
-                navigate('/')
+                navigate('/', { replace: true })
               }}
               className="btn-ghost rounded-md px-2 py-1.5 text-sm font-medium"
             >

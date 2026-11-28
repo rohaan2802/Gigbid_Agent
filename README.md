@@ -83,6 +83,26 @@ Python 3.11+, FastAPI, LangGraph, Pydantic, SQLite, BM25 + hash/optional sentenc
 
 **LLM failover:** `OPENROUTER_API_KEY` → `GEMINI_API_KEY` → offline heuristics (auto). Assignment PDFs live in `assignment-materials/`.
 
+## Portfolio MCP (X3) — same repo
+
+```bash
+pip install -e .
+python -m mcp_servers.portfolio.server   # or: gigbid-portfolio-mcp
+# optional one-liner (needs uv):
+uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp
+```
+
+Tools: `search_evidence`, `get_case_study`, `list_skills`, `github_to_case_studies`. Details: [`docs/TOOLS.md`](docs/TOOLS.md) · Settings UI also shows the install commands.
+
+## Upwork connector
+
+Marketplace is a **port**. Default is GigSim. Settings → **Connect demo** enables `upwork_demo` (same jobs, Upwork labels, dry-run writes). Live Upwork needs OAuth app credentials (`upwork_live` stub) — not claimed as a production integration.
+
+## R&D report
+
+- Interactive: [`docs/RND_REPORT.html`](docs/RND_REPORT.html)  
+- PDF: [`docs/RND_REPORT.pdf`](docs/RND_REPORT.pdf)
+
 ## Docs
 
 - [Getting started](docs/GETTING_STARTED.md)

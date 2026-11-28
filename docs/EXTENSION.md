@@ -19,6 +19,20 @@ You type a GitHub username → GigBid calls the public GitHub API → skips fork
 
 Also exposed as MCP tool `github_to_case_studies`.
 
+## Published Portfolio MCP (same GigBid repo)
+
+MCP ships inside **this** project — no separate package repo.
+
+- **Repo:** https://github.com/rohaan2802/Gigbid_Agent  
+- **Local:** `python -m mcp_servers.portfolio.server` (or `gigbid-portfolio-mcp` after `pip install -e .`)  
+- **Optional uvx** (if `uv` is installed — one-liner without cloning):
+
+```bash
+uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp
+```
+
+Also shown under **Settings → Portfolio MCP** in the web UI.
+
 ## Why it fits GigBid
 
 Cold-start portfolios are empty; X3 turns public code into bid-ready evidence without inventing experience. README pull is the “verified against the code/repo” part of the assignment brief.

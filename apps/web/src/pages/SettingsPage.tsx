@@ -14,6 +14,8 @@ export function SettingsPage() {
   const [githubBusy, setGithubBusy] = useState(false)
   const [githubMsg, setGithubMsg] = useState<string | null>(null)
   const [resetBusy, setResetBusy] = useState(false)
+  const [upworkBusy, setUpworkBusy] = useState(false)
+  const [connectorMsg, setConnectorMsg] = useState<string | null>(null)
 
   async function load() {
     setLoading(true)
@@ -22,14 +24,14 @@ export function SettingsPage() {
       const [s, m] = await Promise.all([api.getSettings(), api.listMemory()])
       setSettings({
         ...s,
-        llm_model: s.llm_model || 'qwen/qwen-2.5-7b-instruct',
+        llm_model: s.llm_model || 'qwen/qwen3.8-flash',
         model_profile: s.model_profile || 'open',
         available_models: s.available_models?.length
           ? s.available_models
           : [
               {
-                id: 'qwen/qwen-2.5-7b-instruct',
-                label: 'Qwen 2.5 7B (open / fast)',
+                id: 'qwen/qwen3.8-flash',
+                label: 'Qwen3.8 Flash (open / fast)',
                 profile: 'open',
               },
             ],
@@ -62,7 +64,7 @@ export function SettingsPage() {
   async function resetDemo() {
     if (
       !window.confirm(
-        'Reset demo? Skipped jobs return to Inbox, settings + memory go back to defaults.',
+        'Full demo reset? Settings, memory, pipeline seed, message drafts, skips, and local runs go back to start defaults.',
       )
     ) {
       return
@@ -71,16 +73,11 @@ export function SettingsPage() {
     setSaved(null)
     try {
       const res = await api.resetDemo()
-      setSettings({
-        ...res.settings,
-        llm_model: res.settings.llm_model || 'qwen/qwen-2.5-7b-instruct',
-        model_profile: res.settings.model_profile || 'open',
-        available_models: res.settings.available_models?.length
-          ? res.settings.available_models
-          : settings?.available_models || [],
-      })
-      setMemory(res.memory)
-      setSaved(res.message || 'Demo reset complete.')
+      await load()
+      setSaved(
+        res.message ||
+          'Demo reset to start defaults (autonomy=draft, budgets/model/searches/memory restored).',
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Demo reset failed')
     } finally {
@@ -106,6 +103,30 @@ export function SettingsPage() {
       setGithubMsg(err instanceof Error ? err.message : 'GitHub import failed')
     } finally {
       setGithubBusy(false)
+    }
+  }
+
+  async function toggleUpwork(connect: boolean) {
+    setUpworkBusy(true)
+    setConnectorMsg(null)
+    try {
+      const res = await api.toggleUpworkConnector(connect)
+      setSettings((prev) =>
+        prev
+          ? {
+              ...prev,
+              connected_accounts: res.connected_accounts,
+              marketplace_mode: res.marketplace_mode,
+            }
+          : prev,
+      )
+      setConnectorMsg(
+        res.how_live_works ? `${res.message} ${res.how_live_works}` : res.message,
+      )
+    } catch (err) {
+      setConnectorMsg(err instanceof Error ? err.message : 'Connector update failed')
+    } finally {
+      setUpworkBusy(false)
     }
   }
 
@@ -165,8 +186,11 @@ export function SettingsPage() {
             </select>
             <span className="mt-1 block text-sm text-[var(--color-muted)]">
               {settings.llm_configured
-                ? 'API key detected — open models via OpenRouter; paid need OpenRouter credits. Failover: OpenRouter → Gemini → offline.'
-                : 'No API key — agents run in offline heuristic mode until a key is set.'}
+                ? 'API key detected — Studio cover letters polish via this model (OpenRouter → Gemini → offline).'
+                : 'No API key — Studio uses offline templates until a key is set.'}
+              {settings.llm_last_provider
+                ? ` Last call: ${settings.llm_last_provider}.`
+                : ' Open a job → Studio once to see last provider.'}
             </span>
           </label>
 
@@ -197,6 +221,13 @@ export function SettingsPage() {
               <option value="draft">Draft proposals (approve to send)</option>
               <option value="auto_skip_low_fit">Auto-skip low-fit / high-risk</option>
             </select>
+            <span className="mt-1 block text-sm text-[var(--color-muted)]">
+              {settings.autonomy === 'suggest'
+                ? 'Suggest: ranks bid/skip/review; you decide. LLM still polishes if you open Studio.'
+                : settings.autonomy === 'auto_skip_low_fit'
+                  ? 'Auto-skip: high-risk jobs leave Inbox automatically. LLM still used when you draft the rest.'
+                  : 'Draft (default): agent writes proposal drafts; you approve before send. LLM polishes cover letters.'}
+            </span>
           </label>
 
           <label className="block text-sm">
@@ -269,14 +300,61 @@ export function SettingsPage() {
 
           <div>
             <h2 className="font-display text-xl">Connected accounts</h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              Mode: {settings.marketplace_mode || 'gigsim'}. “Connect demo” is a local role-play —
+              it does <strong>not</strong> log into real Upwork or need your Upwork password. Jobs
+              stay GigSim data with an Upwork label; proposals/messages never leave this app.
+            </p>
             <ul className="mt-3 space-y-2 text-sm">
               {settings.connected_accounts.map((a) => (
-                <li key={a.provider} className="flex justify-between border-b border-[var(--color-line)] py-2">
+                <li
+                  key={a.provider}
+                  className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-line)] py-2"
+                >
                   <span className="font-medium capitalize">{a.provider}</span>
                   <span className="text-[var(--color-muted)]">{a.status}</span>
+                  {a.provider === 'upwork' ? (
+                    <button
+                      type="button"
+                      disabled={upworkBusy}
+                      data-testid="upwork-connector-btn"
+                      onClick={() => void toggleUpwork(a.status !== 'connected')}
+                      className="border border-[var(--color-line)] px-3 py-1 text-xs font-semibold hover:border-[var(--color-teal)] disabled:opacity-50"
+                    >
+                      {upworkBusy
+                        ? '…'
+                        : a.status === 'connected'
+                          ? 'Disconnect demo'
+                          : 'Connect demo'}
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>
+            {connectorMsg ? (
+              <p className="mt-2 text-sm text-[var(--color-muted)]" role="status">
+                {connectorMsg}
+              </p>
+            ) : null}
+          </div>
+
+          <div data-testid="portfolio-mcp-install">
+            <h2 className="font-display text-xl">Portfolio MCP (X3)</h2>
+            <p className="mt-1 text-sm text-[var(--color-muted)]">
+              Published from this same GigBid repo — no separate package repo. Use locally or via
+              uvx after push.
+            </p>
+            <pre className="mt-3 overflow-x-auto border border-[var(--color-line)] bg-[var(--color-surface)] p-3 text-xs leading-relaxed">
+              {settings.portfolio_mcp?.local ||
+                'python -m mcp_servers.portfolio.server'}
+              {'\n'}
+              {settings.portfolio_mcp?.uvx ||
+                'uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp'}
+            </pre>
+            <p className="mt-2 text-xs text-[var(--color-muted)]">
+              Tools: {(settings.portfolio_mcp?.tools || []).join(', ') ||
+                'search_evidence, get_case_study, list_skills, github_to_case_studies'}
+            </p>
           </div>
 
           <div data-testid="x3-github-import">

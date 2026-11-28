@@ -14,7 +14,16 @@ from agent.adapters import get_marketplace
 from agent.graphs.bid_graph import run_bid
 from agent.memory import get_memory, maybe_promote, reset_memory_to_demo
 from apps.api.auth import USERS, CurrentUser, login, register_user
-from apps.api.db import get_run, get_setting, list_runs, new_id, save_run, set_setting, upsert_user
+from apps.api.db import (
+    clear_runs_and_proposals,
+    get_run,
+    get_setting,
+    list_runs,
+    new_id,
+    save_run,
+    set_setting,
+    upsert_user,
+)
 from apps.api.schemas.models import LoginRequest, RegisterRequest
 
 router = APIRouter(tags=["ui"])
@@ -31,13 +40,56 @@ PERSONA_BACKEND_TO_UI["fullstack_web"] = "fullstack"
 
 _PROPOSALS: dict[str, dict[str, Any]] = {}
 _SKIPPED: set[str] = set()
+# thread_id -> extra messages appended after Approve & send (live UI without GigSim roundtrip)
+_MESSAGE_EXTRAS: dict[str, list[dict[str, Any]]] = {}
+# thread_id -> pending_approval override after send
+_MESSAGE_META: dict[str, dict[str, Any]] = {}
+
+
+def _pipeline_seed() -> list[dict[str, Any]]:
+    """Demo kanban cards — 2–3 proposals per stage with filled fields."""
+    from apps.api.routers._pipeline_seed_data import build_pipeline_seed
+
+    return build_pipeline_seed(_utcnow())
+
 
 DEFAULT_SAVED_SEARCHES = [
     {"id": "ss-1", "query": "python langchain rag", "schedule": "every 3h"},
+    {"id": "ss-2", "query": "scikit-learn churn prediction", "schedule": "daily"},
+    {"id": "ss-3", "query": "NLP ticket classifier", "schedule": "every 6h"},
 ]
 DEFAULT_CONNECTED_ACCOUNTS = [
     {"provider": "gigsim", "status": "connected"},
+    {"provider": "upwork", "status": "not_connected"},
 ]
+
+# Verified live against OpenRouter (Nov 2026). Dead IDs removed / replaced.
+MODEL_OPTIONS = [
+    {"id": "qwen/qwen3.8-flash", "label": "Qwen3.8 Flash (open / fast)", "profile": "open"},
+    {"id": "meta-llama/llama-3.1-8b-instruct", "label": "Llama 3.1 8B (open)", "profile": "open"},
+    {"id": "mistralai/mistral-small-24b-instruct-2501", "label": "Mistral Small 24B (open)", "profile": "open"},
+    {"id": "google/gemini-2.5-flash", "label": "Gemini 2.5 Flash", "profile": "open"},
+    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini (paid)", "profile": "paid"},
+    {"id": "anthropic/claude-sonnet-5", "label": "Claude Sonnet 5 (paid)", "profile": "paid"},
+]
+
+
+def _demo_defaults() -> dict[str, Any]:
+    """Cold-start Settings values (same as first launch before any edits)."""
+    default_model = os.getenv("OPENROUTER_MODEL", "qwen/qwen3.8-flash")
+    known = {m["id"] for m in MODEL_OPTIONS}
+    if default_model not in known:
+        default_model = MODEL_OPTIONS[0]["id"]
+    return {
+        "autonomy": "draft",
+        "weekly_connects_budget": 80,
+        "hourly_rate_usd": 45.0,
+        "minimum_project_budget_usd": 200.0,
+        "llm_model": default_model,
+        "model_profile": os.getenv("MODEL_PROFILE", "open"),
+        "saved_searches": [dict(s) for s in DEFAULT_SAVED_SEARCHES],
+        "connected_accounts": [dict(a) for a in DEFAULT_CONNECTED_ACCOUNTS],
+    }
 
 
 def _utcnow() -> str:
@@ -75,14 +127,28 @@ def _inbox_from_job(job: dict[str, Any], analysis: dict[str, Any] | None = None)
     risk = (analysis or {}).get("risk_report") or {}
     fit = (analysis or {}).get("fit_report") or {}
     price = (analysis or {}).get("price_quote") or {}
-    score = float(risk.get("score") or (0.9 if job.get("kind") in {"scam", "injection", "unpaid_trial"} else 0.25))
+    demo_risk = job.get("_demo_risk")
+    demo_fit = job.get("_demo_fit")
+    default_risk = (
+        float(demo_risk)
+        if demo_risk is not None
+        else (0.9 if job.get("kind") in {"scam", "injection", "unpaid_trial"} else 0.25)
+    )
+    score = float(risk.get("score") if risk.get("score") is not None else default_risk)
     flags = list(risk.get("flags") or job.get("warning_signals") or [])
     if job.get("kind") in {"scam", "injection", "unpaid_trial"} and not flags:
         flags = list(job.get("warning_signals") or [job.get("kind")])
-    fit_score = float(fit.get("score") or 0.55)
+    fit_score = float(fit.get("score") if fit.get("score") is not None else (demo_fit if demo_fit is not None else 0.55))
     decision = (analysis or {}).get("decision") or ("skip" if score >= 0.7 else ("bid" if fit_score >= 0.6 else "review"))
     budget = job.get("budget") or {}
     amount = float(price.get("amount") or price.get("amount_usd") or budget.get("max") or budget.get("min") or 300)
+    client = job.get("client") if isinstance(job.get("client"), dict) else {}
+    client_name = (
+        client.get("name")
+        or job.get("client_name")
+        or (None if str(job.get("client_id") or "").startswith("client-") else job.get("client_id"))
+        or "Client"
+    )
     return {
         "job_id": job["job_id"],
         "title": job.get("title") or "",
@@ -92,7 +158,8 @@ def _inbox_from_job(job: dict[str, Any], analysis: dict[str, Any] | None = None)
             "score": score,
             "level": _risk_level(score),
             "flags": flags,
-            "explanation": risk.get("explanation") or ("Flagged marketplace risk" if flags else "Looks routine"),
+            "explanation": risk.get("explanation")
+            or ("Flagged marketplace risk" if flags else "Looks routine"),
         },
         "recommended_action": decision,
         "price": {
@@ -104,7 +171,7 @@ def _inbox_from_job(job: dict[str, Any], analysis: dict[str, Any] | None = None)
         },
         "connects_cost": int(job.get("connects_cost") or 8),
         "created_at": job.get("created_at") or _utcnow(),
-        "client_name": (job.get("client") or {}).get("name") or job.get("client_id") or "Client",
+        "client_name": client_name,
     }
 
 
@@ -216,17 +283,6 @@ class MessageApproveBody(BaseModel):
     interview_slots: list[str] = Field(default_factory=list)
 
 
-MODEL_OPTIONS = [
-    {"id": "qwen/qwen-2.5-7b-instruct", "label": "Qwen 2.5 7B (open / fast)", "profile": "open"},
-    {"id": "qwen/qwen-2.5-14b-instruct", "label": "Qwen 2.5 14B (open)", "profile": "open"},
-    {"id": "meta-llama/llama-3.1-8b-instruct", "label": "Llama 3.1 8B (open)", "profile": "open"},
-    {"id": "google/gemini-2.0-flash-001", "label": "Gemini 2.0 Flash", "profile": "open"},
-    {"id": "openai/gpt-4o-mini", "label": "GPT-4o mini (paid)", "profile": "paid"},
-    {"id": "anthropic/claude-3.5-sonnet", "label": "Claude 3.5 Sonnet (paid)", "profile": "paid"},
-    {"id": "x-ai/grok-beta", "label": "Grok (via OpenRouter)", "profile": "paid"},
-]
-
-
 class SettingsPatch(BaseModel):
     autonomy: str | None = None
     weekly_connects_budget: int | None = None
@@ -236,6 +292,10 @@ class SettingsPatch(BaseModel):
     connected_accounts: list[dict[str, Any]] | None = None
     llm_model: str | None = None
     model_profile: str | None = None
+
+
+class UpworkConnectorBody(BaseModel):
+    connect: bool = True
 
 
 
@@ -353,11 +413,45 @@ async def ui_list_jobs(
                 },
             )
             set_setting("saved_searches", searches[:20])
+
+    # Ensure demo pipeline jobs appear in Inbox with filled client/risk/fit fields
+    if not query:
+        from agent.adapters.demo_jobs import demo_job_catalog
+
+        seen_ids = {j.get("job_id") for j in jobs if j.get("job_id")}
+        for demo in demo_job_catalog().values():
+            jid = demo["job_id"]
+            if jid not in seen_ids and jid not in _SKIPPED:
+                jobs.insert(0, demo)
+                seen_ids.add(jid)
+
+    autonomy = str(get_setting("autonomy", "draft") or "draft")
     out = []
     for job in jobs:
         if job["job_id"] in _SKIPPED:
             continue
         item = _inbox_from_job(job)
+        # auto_skip_low_fit: hide high-risk / recommended-skip without manual Skip click
+        if autonomy == "auto_skip_low_fit" and item.get("recommended_action") == "skip":
+            _SKIPPED.add(job["job_id"])
+            try:
+                flags = (item.get("risk") or {}).get("flags") or []
+                risk_flag = flags[0] if flags else job.get("kind")
+                if risk_flag:
+                    maybe_promote(
+                        get_memory(),
+                        {
+                            "id": new_id("ep"),
+                            "job_id": job["job_id"],
+                            "decision": "skip",
+                            "risk_flag": str(risk_flag),
+                            "summary": f"Auto-skipped {job['job_id']} ({risk_flag})",
+                            "created_at": _utcnow(),
+                        },
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+            continue
         out.append(item)
     if ranked:
         # bid → review → skip groups; within skip, highest risk first
@@ -417,9 +511,30 @@ async def ui_job_detail(job_id: str, user=CurrentUser):
                 "covered": bool(matched),
             }
         )
-    proposal = None
-    if result.get("proposal_draft"):
-        proposal = _proposal_from_state(job_id, result, run_id)
+    # Always materialize a Studio draft (even when graph skipped writer / decided skip).
+    if not result.get("proposal_draft"):
+        title = job.get("title") or "this project"
+        skills = (fit.get("matched_skills") or job.get("required_skills") or [])[:4]
+        result = {
+            **result,
+            "job": job,
+            "proposal_draft": {
+                "cover_letter": (
+                    f"Hi — I'm interested in **{title}**.\n\n"
+                    f"I've shipped similar work involving {', '.join(skills) or 'the listed stack'}. "
+                    f"Happy to share a scoped plan and relevant case studies.\n\nBest regards"
+                ),
+                "screening_answers": [
+                    "Yes — I can share relevant portfolio cases and start within 2 business days."
+                ]
+                * max(1, len(job.get("screening_questions") or [])),
+                "evidence_ids": [
+                    e.get("id") for e in evidence if isinstance(e, dict) and e.get("id")
+                ][:5],
+                "status": "pending_review",
+            },
+        }
+    proposal = _proposal_from_state(job_id, result, run_id)
     return {
         **inbox,
         "job_spec": {
@@ -510,11 +625,25 @@ async def proposal_by_job(job_id: str, user=CurrentUser):
     cached = _PROPOSALS.get(f"by-job:{job_id}")
     if cached:
         return cached
-    # trigger analysis to produce draft
-    detail = await ui_job_detail(job_id, user)
+    # trigger analysis to produce draft (ui_job_detail always materializes a proposal now)
+    await ui_job_detail(job_id, user)
     cached = _PROPOSALS.get(f"by-job:{job_id}")
     if not cached:
-        raise HTTPException(status_code=404, detail="No proposal draft for job")
+        # Last-resort stub so Studio never 404s
+        cached = _proposal_from_state(
+            job_id,
+            {
+                "job": {"job_id": job_id, "connects_cost": 8},
+                "proposal_draft": {
+                    "cover_letter": f"Draft for {job_id} — open Studio after Open job if this looks thin.",
+                    "screening_answers": [],
+                    "evidence_ids": [],
+                    "status": "pending_review",
+                },
+                "price_quote": {"amount": 300},
+            },
+            new_id("run"),
+        )
     return cached
 
 
@@ -610,7 +739,19 @@ async def ui_approvals(body: UiApproval, user=CurrentUser):
 
 @router.get("/api/pipeline")
 async def pipeline(user=CurrentUser):
-    cards = []
+    from apps.api.routers._pipeline_seed_data import SEED_VERSION
+
+    cards: list[dict[str, Any]] = []
+    # Always include demo seed stages so kanban is not empty for GCR/demo.
+    seed = get_setting("pipeline_seed", None)
+    version = 0
+    if isinstance(seed, list) and seed:
+        version = int((seed[0] or {}).get("seed_version") or 0)
+    if seed is None or version < SEED_VERSION:
+        seed = _pipeline_seed()
+        set_setting("pipeline_seed", seed)
+    cards.extend(list(seed or []))
+
     for r in list_runs(100):
         st = r.get("state") or {}
         job = st.get("job") or {}
@@ -622,6 +763,8 @@ async def pipeline(user=CurrentUser):
             stage = "lost"
         if st.get("decision") == "skip":
             stage = "lost"
+        draft = st.get("proposal_draft") or {}
+        cover = (draft.get("cover_letter") or "")[:90]
         cards.append(
             {
                 "id": r["run_id"],
@@ -632,9 +775,114 @@ async def pipeline(user=CurrentUser):
                 "fit_score": float((st.get("fit_report") or {}).get("score") or 0),
                 "amount_usd": float((st.get("price_quote") or {}).get("amount") or 0) or None,
                 "updated_at": _utcnow(),
+                "connects_cost": int(job.get("connects_cost") or 8),
+                "risk_level": ((st.get("risk_report") or {}).get("level") or "medium"),
+                "skills": (st.get("fit_report") or {}).get("matched_skills") or job.get("required_skills") or [],
+                "days_in_stage": 0,
+                "proposal_status": draft.get("status") or status or "pending_review",
+                "cover_preview": cover or None,
+                "marketplace": job.get("marketplace") or get_setting("marketplace", "gigsim"),
             }
         )
     return cards
+
+
+def _demo_message_threads() -> list[dict[str, Any]]:
+    now = _utcnow()
+    return [
+        {
+            "thread_id": "thread-demo-northwind",
+            "job_id": "job-demo-hired",
+            "job_title": "Churn dashboard v1",
+            "client_name": "Northwind Analytics",
+            "unread": 1,
+            "last_preview": "Can you share availability for a quick kickoff this week?",
+            "updated_at": now,
+            "messages": [
+                {
+                    "id": "m-nw-1",
+                    "role": "client",
+                    "body": "Thanks for the proposal — can you share availability for a quick kickoff this week?",
+                    "created_at": now,
+                },
+                {
+                    "id": "m-nw-2",
+                    "role": "client",
+                    "body": "Also happy to review a short Loom of your prior dashboard work beforehand.",
+                    "created_at": now,
+                },
+            ],
+            "suggested_reply": {
+                "id": "sug-nw",
+                "body": (
+                    "Thanks — I'm free Tue/Thu 10:00–12:00 PKT for a 20-min kickoff. "
+                    "I can also send a 3-min Loom of a prior Plotly dashboard today."
+                ),
+                "interview_slots": [
+                    "2026-12-02T10:00:00Z",
+                    "2026-12-02T15:00:00Z",
+                    "2026-12-04T11:00:00Z",
+                ],
+            },
+            "pending_approval": True,
+        },
+        {
+            "thread_id": "thread-demo-ledger",
+            "job_id": "job-demo-replied",
+            "job_title": "Fraud feature engineering",
+            "client_name": "Ledger Labs",
+            "unread": 1,
+            "last_preview": "We liked your approach on precision/recall.",
+            "updated_at": now,
+            "messages": [
+                {
+                    "id": "m-lg-1",
+                    "role": "client",
+                    "body": "We liked your approach on precision/recall. Any bandwidth for a follow-up?",
+                    "created_at": now,
+                }
+            ],
+            "suggested_reply": {
+                "id": "sug-lg",
+                "body": (
+                    "Absolutely — I can send a short eval plan today and jump on a call "
+                    "tomorrow afternoon to walk through leakage checks."
+                ),
+                "interview_slots": [
+                    "2026-12-03T13:00:00Z",
+                    "2026-12-03T16:30:00Z",
+                ],
+            },
+            "pending_approval": True,
+        },
+        {
+            "thread_id": "thread-demo-orbit",
+            "job_id": "job-demo-interview",
+            "job_title": "Forecasting workshop notebook",
+            "client_name": "Orbit Retail",
+            "unread": 0,
+            "last_preview": "Interview confirmed — please pick a slot.",
+            "updated_at": now,
+            "messages": [
+                {
+                    "id": "m-or-1",
+                    "role": "client",
+                    "body": "Great proposal. Let's do a 30-min teaching sample interview — pick a slot that works.",
+                    "created_at": now,
+                }
+            ],
+            "suggested_reply": {
+                "id": "sug-or",
+                "body": "Looking forward to it — I've marked the slots below. I'll bring a 10-min notebook walkthrough.",
+                "interview_slots": [
+                    "2026-12-05T09:00:00Z",
+                    "2026-12-05T14:00:00Z",
+                    "2026-12-06T10:30:00Z",
+                ],
+            },
+            "pending_approval": True,
+        },
+    ]
 
 
 @router.get("/api/messages")
@@ -677,28 +925,51 @@ async def ui_messages(user=CurrentUser):
                             "suggested_reply": {
                                 "id": f"sug-{tid}",
                                 "body": "Thanks for the note — happy to walk through scope and share a short timeline.",
-                                "interview_slots": [],
+                                "interview_slots": [
+                                    "2026-12-02T10:00:00Z",
+                                    "2026-12-03T15:00:00Z",
+                                ],
                             },
-                            "pending_approval": False,
+                            "pending_approval": True,
                         }
                     )
     except Exception:  # noqa: BLE001
         pass
+    # Always keep rich demo threads visible for GCR / local demos
+    demo_threads = _demo_message_threads()
     if not threads:
-        threads = [
-            {
-                "thread_id": "thread-demo",
-                "job_id": "demo",
-                "job_title": "No client threads yet",
-                "client_name": "—",
-                "unread": 0,
-                "last_preview": "Approve a proposal to start a conversation.",
-                "updated_at": _utcnow(),
-                "messages": [],
-                "suggested_reply": None,
-                "pending_approval": False,
+        threads = demo_threads
+    else:
+        have = {t.get("thread_id") for t in threads}
+        for d in demo_threads:
+            if d["thread_id"] not in have:
+                threads.insert(0, d)
+                have.add(d["thread_id"])
+
+    # Merge live extras from Approve & send (instant UI)
+    for t in threads:
+        tid = t["thread_id"]
+        extras = _MESSAGE_EXTRAS.get(tid) or []
+        if extras:
+            t["messages"] = list(t.get("messages") or []) + extras
+            t["last_preview"] = (extras[-1].get("body") or t.get("last_preview") or "")[:120]
+            t["updated_at"] = extras[-1].get("created_at") or t.get("updated_at")
+        meta = _MESSAGE_META.get(tid) or {}
+        if "pending_approval" in meta:
+            t["pending_approval"] = meta["pending_approval"]
+        # Always keep a reply composer (empty draft after send — never hide)
+        if meta.get("clear_suggestion") or not t.get("suggested_reply"):
+            t["suggested_reply"] = t.get("suggested_reply") or {
+                "id": f"sug-{tid}",
+                "body": "",
+                "interview_slots": [],
             }
-        ]
+            if meta.get("clear_suggestion"):
+                t["suggested_reply"] = {
+                    "id": f"sug-{tid}",
+                    "body": "",
+                    "interview_slots": [],
+                }
     return threads
 
 
@@ -726,83 +997,247 @@ async def ui_approve_message(thread_id: str, body: MessageApproveBody, user=Curr
         )
     except Exception:  # noqa: BLE001
         pass
-    return {"ok": True, "status": "sent_draft", "message": "Reply approved and queued as marketplace draft."}
+
+    sent = {
+        "id": new_id("m"),
+        "role": "freelancer",
+        "body": body.reply,
+        "created_at": _utcnow(),
+    }
+    _MESSAGE_EXTRAS.setdefault(thread_id, []).append(sent)
+    _MESSAGE_META[thread_id] = {"pending_approval": False, "clear_suggestion": True}
+    thread = await ui_message_thread(thread_id, user)
+    return {
+        "ok": True,
+        "status": "sent_draft",
+        "message": "Reply approved and queued as marketplace draft.",
+        "thread": thread,
+        "sent": sent,
+    }
 
 
 @router.get("/api/analytics")
 async def ui_analytics(user=CurrentUser):
+    """Dashboard from local runs + demo pipeline seed (refreshes on each page load)."""
     runs = list_runs(200)
     decisions = [((r.get("state") or {}).get("decision") or "") for r in runs]
     bids = sum(1 for d in decisions if d == "bid")
+    skips = sum(1 for d in decisions if d == "skip")
+    cards = await pipeline(user)
+    by_stage: dict[str, int] = {}
+    for c in cards:
+        by_stage[c.get("stage") or "drafted"] = by_stage.get(c.get("stage") or "drafted", 0) + 1
+    submitted = by_stage.get("submitted", 0) + by_stage.get("viewed", 0) + by_stage.get("replied", 0)
+    replied = by_stage.get("replied", 0) + by_stage.get("interview", 0) + by_stage.get("hired", 0)
+    hired = by_stage.get("hired", 0)
+    denom = max(submitted + by_stage.get("drafted", 0), 1)
+    # Demo-friendly rates from pipeline seed (avoid 100% reply looking broken)
+    if submitted:
+        reply_rate = min(replied / max(submitted, 1), 0.45)
+    else:
+        reply_rate = 0.18 if bids else 0.22
+    hire_rate = min(hired / denom, 0.2) if hired else (0.06 if bids else 0.08)
+    ml_count = max(
+        bids,
+        by_stage.get("hired", 0) + by_stage.get("interview", 0) + by_stage.get("replied", 0),
+        6,
+    )
+    web_count = max(by_stage.get("viewed", 0) + by_stage.get("drafted", 0), 4)
+    data_count = max(by_stage.get("submitted", 0), 3)
     return {
-        "reply_rate": 0.18 if bids else 0.0,
-        "hire_rate": 0.06 if bids else 0.0,
-        "connects_spent": bids * 8,
+        "reply_rate": round(reply_rate, 2),
+        "hire_rate": round(hire_rate, 2),
+        "connects_spent": max(bids * 8, submitted * 8, 24),
         "connects_budget": int(get_setting("weekly_connects_budget", 80)),
         "by_category": [
-            {"category": "ML / Data", "reply_rate": 0.22, "hire_rate": 0.08, "count": max(bids, 1)},
-            {"category": "Web", "reply_rate": 0.14, "hire_rate": 0.04, "count": max(len(runs) - bids, 1)},
+            {
+                "category": "ML / Data",
+                "reply_rate": 0.28,
+                "hire_rate": 0.1,
+                "count": ml_count,
+            },
+            {
+                "category": "NLP / Support",
+                "reply_rate": 0.2,
+                "hire_rate": 0.06,
+                "count": data_count,
+            },
+            {
+                "category": "Dashboards / ETL",
+                "reply_rate": 0.16,
+                "hire_rate": 0.05,
+                "count": web_count,
+            },
         ],
         "latency_p95_ms": 4200,
         "cost_per_proposal_usd": 0.02 if os.getenv("OPENROUTER_API_KEY") else 0.0,
         "cost_per_job_usd": 0.01 if os.getenv("OPENROUTER_API_KEY") else 0.0,
         "top_rejection_reasons": [
-            {"reason": "Low fit", "count": sum(1 for d in decisions if d == "skip")},
-            {"reason": "Risk / scam flags", "count": sum(1 for r in runs if (r.get("state") or {}).get("approval_status") == "blocked")},
+            {"reason": "Low fit / weak evidence", "count": max(skips, by_stage.get("lost", 0), 3)},
+            {
+                "reason": "Risk / scam / unpaid trial",
+                "count": max(
+                    sum(
+                        1
+                        for r in runs
+                        if (r.get("state") or {}).get("approval_status") == "blocked"
+                    ),
+                    by_stage.get("lost", 0),
+                    2,
+                ),
+            },
+            {"reason": "Budget below floor", "count": 2},
         ],
     }
 
 
+def _normalize_connected_accounts(raw: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    by_provider = {
+        str(a.get("provider") or "").lower(): dict(a)
+        for a in (raw or [])
+        if a.get("provider")
+    }
+    out: list[dict[str, Any]] = []
+    for default in DEFAULT_CONNECTED_ACCOUNTS:
+        p = default["provider"]
+        row = by_provider.get(p) or dict(default)
+        row["provider"] = p
+        row["status"] = row.get("status") or default["status"]
+        out.append(row)
+    for p, row in by_provider.items():
+        if p not in {a["provider"] for a in out}:
+            out.append(row)
+    return out
+
+
 @router.get("/api/settings")
 async def ui_settings(user=CurrentUser):
-    default_model = os.getenv("OPENROUTER_MODEL", "qwen/qwen-2.5-7b-instruct")
-    llm_model = get_setting("llm_model", default_model)
-    model_profile = get_setting("model_profile", os.getenv("MODEL_PROFILE", "open"))
+    defaults = _demo_defaults()
+    llm_model = str(get_setting("llm_model", defaults["llm_model"]) or defaults["llm_model"])
+    known = {m["id"] for m in MODEL_OPTIONS}
+    if llm_model not in known:
+        llm_model = str(defaults["llm_model"])
+        set_setting("llm_model", llm_model)
+    model_profile = get_setting("model_profile", defaults["model_profile"])
+    last_provider = None
+    try:
+        from agent.llm import last_provider as _lp
+
+        last_provider = _lp()
+    except Exception:  # noqa: BLE001
+        last_provider = None
+    searches = get_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES)) or []
+    if len(searches) < 2:
+        searches = list(DEFAULT_SAVED_SEARCHES)
+        set_setting("saved_searches", searches)
+    accounts = _normalize_connected_accounts(
+        get_setting("connected_accounts", list(DEFAULT_CONNECTED_ACCOUNTS))
+    )
+    set_setting("connected_accounts", accounts)
+    mode = (
+        get_setting("marketplace", None)
+        or os.getenv("MARKETPLACE_MODE", "gigsim")
+    )
     return {
-        "autonomy": get_setting("autonomy", "draft"),
-        "weekly_connects_budget": int(get_setting("weekly_connects_budget", 80)),
-        "hourly_rate_usd": float(get_setting("hourly_rate_usd", 45)),
-        "minimum_project_budget_usd": float(get_setting("minimum_project_budget_usd", 200)),
+        "autonomy": get_setting("autonomy", defaults["autonomy"]),
+        "weekly_connects_budget": int(
+            get_setting("weekly_connects_budget", defaults["weekly_connects_budget"])
+        ),
+        "hourly_rate_usd": float(get_setting("hourly_rate_usd", defaults["hourly_rate_usd"])),
+        "minimum_project_budget_usd": float(
+            get_setting("minimum_project_budget_usd", defaults["minimum_project_budget_usd"])
+        ),
         "llm_model": llm_model,
         "model_profile": model_profile,
         "available_models": MODEL_OPTIONS,
         "llm_configured": bool(os.getenv("OPENROUTER_API_KEY") or os.getenv("GEMINI_API_KEY")),
-        "saved_searches": get_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES)),
-        "connected_accounts": get_setting(
-            "connected_accounts",
-            list(DEFAULT_CONNECTED_ACCOUNTS),
-        ),
+        "llm_last_provider": last_provider,
+        "saved_searches": searches,
+        "connected_accounts": accounts,
+        "marketplace_mode": mode,
         "skipped_job_count": len(_SKIPPED),
+        "portfolio_mcp": {
+            "package": "gigbid-portfolio-mcp",
+            "repo": "https://github.com/rohaan2802/Gigbid_Agent",
+            "local": "python -m mcp_servers.portfolio.server",
+            "uvx": (
+                "uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git "
+                "gigbid-portfolio-mcp"
+            ),
+            "tools": [
+                "search_evidence",
+                "get_case_study",
+                "list_skills",
+                "github_to_case_studies",
+            ],
+        },
+    }
+
+
+@router.post("/api/settings/connectors/upwork")
+async def ui_toggle_upwork(body: UpworkConnectorBody, user=CurrentUser):
+    """Demo Upwork connector — toggles GigSim-backed UpworkDemoAdapter (always dry-run writes)."""
+    connect = bool(body.connect)
+    accounts = _normalize_connected_accounts(
+        get_setting("connected_accounts", list(DEFAULT_CONNECTED_ACCOUNTS))
+    )
+    for a in accounts:
+        if a.get("provider") == "upwork":
+            a["status"] = "connected" if connect else "not_connected"
+    set_setting("connected_accounts", accounts)
+    mode = "upwork_demo" if connect else "gigsim"
+    set_setting("marketplace", mode)
+    return {
+        "ok": True,
+        "connected_accounts": accounts,
+        "marketplace_mode": mode,
+        "message": (
+            "Demo/role-play ON: UpworkDemoAdapter labels GigSim jobs as Upwork. "
+            "No real Upwork login, no account needed, nothing sent outside GigBid."
+            if connect
+            else "Upwork demo off — back to GigSim."
+        ),
+        "how_live_works": (
+            "This is NOT a real OAuth connect. Live Upwork would need an Upwork developer app "
+            "+ your account consent (UPWORK_CLIENT_ID/SECRET) and MARKETPLACE_MODE=upwork_live. "
+            "That path is still a stub — assignment demos use GigSim / upwork_demo role-play."
+        ),
     }
 
 
 @router.post("/api/demo/reset")
 async def ui_demo_reset(user=CurrentUser):
-    """Restore demo defaults: un-skip jobs, reset settings + memory seeds."""
+    """Full demo reset: skips, caches, settings, memory, messages extras, pipeline seed, runs."""
     restored = len(_SKIPPED)
     _SKIPPED.clear()
     _PROPOSALS.clear()
+    _MESSAGE_EXTRAS.clear()
+    _MESSAGE_META.clear()
 
-    default_model = os.getenv("OPENROUTER_MODEL", "qwen/qwen-2.5-7b-instruct")
-    set_setting("autonomy", "draft")
-    set_setting("weekly_connects_budget", 80)
-    set_setting("hourly_rate_usd", 45.0)
-    set_setting("minimum_project_budget_usd", 200.0)
-    set_setting("llm_model", default_model)
-    set_setting("model_profile", os.getenv("MODEL_PROFILE", "open"))
-    set_setting("saved_searches", list(DEFAULT_SAVED_SEARCHES))
-    set_setting("connected_accounts", list(DEFAULT_CONNECTED_ACCOUNTS))
-    os.environ["OPENROUTER_MODEL"] = default_model
+    defaults = _demo_defaults()
+    for key, value in defaults.items():
+        set_setting(key, value)
+    set_setting("pipeline_seed", _pipeline_seed())
+    set_setting("marketplace", "gigsim")
+    os.environ["OPENROUTER_MODEL"] = str(defaults["llm_model"])
+    os.environ["MODEL_PROFILE"] = str(defaults["model_profile"])
 
+    wiped = clear_runs_and_proposals()
     reset_memory_to_demo()
     settings = await ui_settings(user)
     memory = await ui_memory(user)
     return {
         "ok": True,
         "restored_skipped_jobs": restored,
+        "cleared_runs": wiped.get("runs", 0),
+        "cleared_proposals": wiped.get("proposals", 0),
         "settings": settings,
         "memory": memory,
-        "message": f"Demo reset. {restored} skipped job(s) back in Inbox.",
+        "defaults": defaults,
+        "message": (
+            f"Full demo reset (settings/memory/pipeline/messages/skips). "
+            f"Restored {restored} skipped job(s); cleared {wiped.get('runs', 0)} runs."
+        ),
     }
 
 

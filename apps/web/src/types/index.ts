@@ -173,6 +173,8 @@ export interface ApprovalResponse {
   ok: boolean
   status: string
   message: string
+  thread?: MessageThread
+  sent?: Message
 }
 
 export interface PipelineCard {
@@ -184,6 +186,14 @@ export interface PipelineCard {
   fit_score: number
   amount_usd: number | null
   updated_at: string
+  /** Demo / UI extras */
+  connects_cost?: number
+  risk_level?: string
+  skills?: string[]
+  days_in_stage?: number
+  proposal_status?: string
+  cover_preview?: string
+  marketplace?: string
 }
 
 export interface SuggestedReply {
@@ -266,9 +276,18 @@ export interface SettingsState {
   model_profile: 'open' | 'paid' | string
   available_models: ModelOption[]
   llm_configured?: boolean
+  llm_last_provider?: string | null
   saved_searches: { id: string; query: string; schedule: string }[]
-  connected_accounts: { provider: MarketplaceMode; status: string }[]
+  connected_accounts: { provider: MarketplaceMode | string; status: string }[]
+  marketplace_mode?: string
   skipped_job_count?: number
+  portfolio_mcp?: {
+    package: string
+    repo: string
+    local: string
+    uvx: string
+    tools: string[]
+  }
 }
 
 export interface HealthStatus {

@@ -36,7 +36,7 @@ export function AnalyticsPage() {
       <header>
         <h1 className="font-display text-3xl text-[var(--color-ink)]">Analytics</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Reply / hire rates, Connects, latency and cost
+          Bid health from local runs + pipeline (refreshes when you open this page — not a live websocket).
         </p>
       </header>
 

@@ -25,4 +25,20 @@ python -m mcp_servers.marketplace.server
 python -m mcp_servers.workspace.server
 ```
 
-Publish path for portfolio MCP: document the same module entry in PyPI/`uvx` or Docker; local install is `pip install -e .` then the command above.
+After `pip install -e .` you can also run the console script:
+
+```bash
+gigbid-portfolio-mcp
+```
+
+### Published Portfolio MCP (same repo: Gigbid_Agent)
+
+The portfolio server is part of https://github.com/rohaan2802/Gigbid_Agent — **not** a separate GitHub repo.
+
+| How | Command |
+|-----|---------|
+| Local (preferred for graders) | `python -m mcp_servers.portfolio.server` |
+| Console script | `gigbid-portfolio-mcp` |
+| Optional uvx | `uvx --from git+https://github.com/rohaan2802/Gigbid_Agent.git gigbid-portfolio-mcp` |
+
+**Why mention uvx?** It lets a reviewer run the MCP stdio server in one line without cloning. It is **optional** — the local module path is enough. Settings UI shows the same commands.

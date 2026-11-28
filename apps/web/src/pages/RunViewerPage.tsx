@@ -24,12 +24,14 @@ export function RunViewerPage() {
       try {
         const data = await api.getRun(id)
         if (cancelled) return
-        setRun(data)
-        setEvents(data.events)
+        const initialEvents = Array.isArray(data.events) ? data.events : []
+        setRun({ ...data, events: initialEvents })
+        setEvents(initialEvents)
         setLoading(false)
 
         stopStream = api.streamRun(id, {
           onEvent: (ev) => {
+            if (!ev?.id) return
             setEvents((prev) => {
               if (prev.some((p) => p.id === ev.id)) return prev
               return [...prev, ev]

@@ -58,17 +58,39 @@ export function MessagesPage() {
     if (!active) return
     setBusy(true)
     setStatus(null)
+    const outgoing = reply.trim()
     try {
       const res = await api.approveMessage(active.thread_id, {
-        reply,
+        reply: outgoing,
         interview_slots: slots,
       })
       setStatus(res.message)
+      const sent = {
+        id: `local-${Date.now()}`,
+        role: 'freelancer' as const,
+        body: outgoing,
+        created_at: new Date().toISOString(),
+      }
       setThreads((prev) =>
-        prev.map((t) =>
-          t.thread_id === active.thread_id ? { ...t, pending_approval: false, unread: 0 } : t,
-        ),
+        prev.map((t) => {
+          if (t.thread_id !== active.thread_id) return t
+          const nextMessages = [...t.messages, sent]
+          return {
+            ...t,
+            messages: nextMessages,
+            pending_approval: false,
+            unread: 0,
+            // Keep composer available for follow-ups (don't hide reply box)
+            suggested_reply: t.suggested_reply
+              ? { ...t.suggested_reply, body: '' }
+              : { id: `sug-${t.thread_id}`, body: '', interview_slots: [] },
+            last_preview: outgoing.slice(0, 120),
+            updated_at: sent.created_at,
+          }
+        }),
       )
+      setReply('')
+      setSlots([])
     } catch (err) {
       setStatus(err instanceof Error ? err.message : 'Approve failed')
     } finally {
@@ -135,46 +157,45 @@ export function MessagesPage() {
                 ))}
               </ul>
 
-              {active.suggested_reply || active.pending_approval ? (
-                <div className="mt-4 space-y-3">
-                  <label className="block text-sm">
-                    <span className="font-medium">Suggested reply</span>
-                    <textarea
-                      value={reply}
-                      onChange={(e) => setReply(e.target.value)}
-                      rows={4}
-                      className="mt-1 w-full border border-[var(--color-line)] bg-[var(--color-paper)] px-3 py-2"
-                    />
-                  </label>
-                  {slots.length > 0 ? (
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
-                        Interview slots
-                      </p>
-                      <ul className="mt-1 space-y-1 text-sm text-[var(--color-ink-soft)]">
-                        {slots.map((s) => (
-                          <li key={s}>{formatDate(s)}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                  <button
-                    type="button"
-                    disabled={busy || !reply.trim()}
-                    onClick={() => void approve()}
-                    className="bg-[var(--color-teal)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] hover:bg-[var(--color-teal-deep)] disabled:opacity-50"
-                  >
-                    {busy ? 'Sending…' : 'Approve & send draft'}
-                  </button>
-                  {status ? (
-                    <p className="text-sm text-[var(--color-ok)]" role="status">
-                      {status}
+              <div className="mt-4 space-y-3">
+                <label className="block text-sm">
+                  <span className="font-medium">
+                    {active.pending_approval ? 'Suggested reply' : 'Write another reply'}
+                  </span>
+                  <textarea
+                    value={reply}
+                    onChange={(e) => setReply(e.target.value)}
+                    rows={4}
+                    placeholder="Type a follow-up…"
+                    className="mt-1 w-full border border-[var(--color-line)] bg-[var(--color-paper)] px-3 py-2"
+                  />
+                </label>
+                {slots.length > 0 ? (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+                      Interview slots
                     </p>
-                  ) : null}
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-[var(--color-muted)]">No pending suggested reply.</p>
-              )}
+                    <ul className="mt-1 space-y-1 text-sm text-[var(--color-ink-soft)]">
+                      {slots.map((s) => (
+                        <li key={s}>{formatDate(s)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={busy || !reply.trim()}
+                  onClick={() => void approve()}
+                  className="bg-[var(--color-teal)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] hover:bg-[var(--color-teal-deep)] disabled:opacity-50"
+                >
+                  {busy ? 'Sending…' : 'Approve & send draft'}
+                </button>
+                {status ? (
+                  <p className="text-sm text-[var(--color-ok)]" role="status">
+                    {status}
+                  </p>
+                ) : null}
+              </div>
             </div>
           ) : null}
         </div>

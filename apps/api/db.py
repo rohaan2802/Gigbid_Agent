@@ -161,6 +161,19 @@ def list_runs(limit: int = 50) -> list[dict[str, Any]]:
     return out
 
 
+def clear_runs_and_proposals() -> dict[str, int]:
+    """Demo reset helper — wipe run/proposal tables."""
+    with _lock:
+        conn = _conn()
+        runs = conn.execute("SELECT COUNT(*) AS n FROM runs").fetchone()["n"]
+        props = conn.execute("SELECT COUNT(*) AS n FROM proposals").fetchone()["n"]
+        conn.execute("DELETE FROM runs")
+        conn.execute("DELETE FROM proposals")
+        conn.commit()
+        conn.close()
+    return {"runs": int(runs), "proposals": int(props)}
+
+
 def get_setting(key: str, default: Any = None) -> Any:
     conn = _conn()
     row = conn.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()

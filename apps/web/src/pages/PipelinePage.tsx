@@ -17,6 +17,13 @@ const stages: PipelineStage[] = [
   'lost',
 ]
 
+function riskClass(level?: string) {
+  const l = (level || '').toLowerCase()
+  if (l === 'critical' || l === 'high') return 'text-[var(--color-danger)]'
+  if (l === 'medium') return 'text-[var(--color-warn, #b45309)]'
+  return 'text-[var(--color-ok)]'
+}
+
 export function PipelinePage() {
   const [cards, setCards] = useState<PipelineCard[]>([])
   const [loading, setLoading] = useState(true)
@@ -61,7 +68,8 @@ export function PipelinePage() {
       <header>
         <h1 className="font-display text-3xl text-[var(--color-ink)]">Pipeline</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Kanban updated from marketplace events
+          Demo proposals per stage + your real runs. Each card shows bid, fit, risk, Connects, and
+          cover preview. Reset demo restores the full seed board.
         </p>
       </header>
 
@@ -73,7 +81,7 @@ export function PipelinePage() {
             <section
               key={stage}
               aria-label={stage}
-              className="min-w-[14rem] flex-1 border border-[var(--color-line)] bg-[var(--color-surface-muted)]"
+              className="min-w-[16.5rem] flex-1 border border-[var(--color-line)] bg-[var(--color-surface-muted)]"
             >
               <h2 className="border-b border-[var(--color-line)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
                 {stage} · {byStage[stage].length}
@@ -85,11 +93,37 @@ export function PipelinePage() {
                       to={`/jobs/${card.job_id}`}
                       className="block border border-transparent bg-[var(--color-surface)] p-3 transition hover:border-[var(--color-teal)]"
                     >
-                      <p className="text-sm font-semibold text-[var(--color-ink)]">{card.title}</p>
+                      <p className="text-sm font-semibold leading-snug text-[var(--color-ink)]">
+                        {card.title}
+                      </p>
                       <p className="mt-1 text-xs text-[var(--color-muted)]">{card.client_name}</p>
                       <p className="mt-2 text-xs text-[var(--color-ink-soft)]">
                         {formatUsd(card.amount_usd)} · fit {(card.fit_score * 100).toFixed(0)}%
+                        {card.connects_cost != null ? ` · ${card.connects_cost} connects` : ''}
                       </p>
+                      <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[11px]">
+                        {card.proposal_status ? (
+                          <span className="text-[var(--color-muted)]">{card.proposal_status}</span>
+                        ) : null}
+                        {card.risk_level ? (
+                          <span className={riskClass(card.risk_level)}>risk {card.risk_level}</span>
+                        ) : null}
+                        {card.days_in_stage != null ? (
+                          <span className="text-[var(--color-muted)]">
+                            {card.days_in_stage}d in stage
+                          </span>
+                        ) : null}
+                      </p>
+                      {card.skills && card.skills.length > 0 ? (
+                        <p className="mt-1 line-clamp-1 text-[11px] text-[var(--color-muted)]">
+                          {card.skills.slice(0, 3).join(' · ')}
+                        </p>
+                      ) : null}
+                      {card.cover_preview ? (
+                        <p className="mt-2 line-clamp-2 text-[11px] leading-snug text-[var(--color-ink-soft)]">
+                          {card.cover_preview}
+                        </p>
+                      ) : null}
                     </Link>
                   </li>
                 ))}

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from apps.api.auth import CurrentUser, login, register_user
-from apps.api.schemas.models import LoginRequest, RegisterRequest, TokenResponse, UserOut
+from apps.api.schemas.models import LoginRequest, RegisterRequest, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -21,6 +21,9 @@ async def auth_register(body: RegisterRequest):
     )
 
 
-@router.get("/me", response_model=UserOut)
+@router.get("/me")
 async def me(user=CurrentUser):
-    return user
+    """Prefer UI-shaped profile so reload session restore stays logged-in."""
+    from apps.api.routers.ui_bridge import _user_profile
+
+    return _user_profile(user)

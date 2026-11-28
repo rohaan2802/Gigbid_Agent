@@ -61,20 +61,27 @@ export class ApiError extends Error {
   }
 }
 
-/** Session token — never restored from disk on boot (always show login first). */
-let authToken: string | null = null
+const TOKEN_KEY = 'gigbid_token'
+const USER_CACHE_KEY = 'gigbid_user'
+
+function readPersistedToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
+/** Session token — restored from localStorage on boot when present. */
+let authToken: string | null = readPersistedToken()
 let useMocks = FORCE_MOCKS
 
-const TOKEN_KEY = 'gigbid_token'
-
-/**
- * Wipe disk-saved login so marketplace never auto-opens on a fresh load.
- * Does not clear the in-memory token after the user has signed in this tab.
- */
+/** Wipe disk-saved login (logout / invalid session). */
 export function clearPersistedSession(): void {
   try {
     localStorage.removeItem(TOKEN_KEY)
     sessionStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_CACHE_KEY)
   } catch {
     /* private mode */
   }
@@ -96,11 +103,21 @@ export function isMockMode(): boolean {
 
 export function setAuthToken(token: string | null) {
   authToken = token
-  // Never persist across reloads / machines — login page always comes first
-  clearPersistedSession()
+  try {
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token)
+      sessionStorage.setItem(TOKEN_KEY, token)
+    } else {
+      clearPersistedSession()
+    }
+  } catch {
+    /* private mode */
+  }
 }
 
 export function getAuthToken(): string | null {
+  if (authToken) return authToken
+  authToken = readPersistedToken()
   return authToken
 }
 
@@ -116,11 +133,12 @@ async function request<T>(
 ): Promise<T> {
   if (useMocks && !options.forceLive) throw new ApiError(503, 'mock mode')
 
+  const token = getAuthToken()
   const res = await fetch(`${API_BASE}${path}`, {
     method: options.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
@@ -244,12 +262,15 @@ export const api = {
   },
 
   async me(): Promise<UserProfile | null> {
-    if (!authToken && !FORCE_MOCKS) return null
+    const token = getAuthToken()
+    if (!token && !FORCE_MOCKS) return null
     if (FORCE_MOCKS) return mockUser
     try {
       return await request<UserProfile>('/api/auth/me', { forceLive: true })
-    } catch {
-      return null
+    } catch (err) {
+      // Only treat hard 401 as logged-out. Network blips on reload must not wipe session.
+      if (err instanceof ApiError && err.status === 401) return null
+      throw err
     }
   },
 
@@ -482,30 +503,60 @@ export const api = {
       return () => window.clearInterval(timer)
     }
 
+    // EventSource cannot send Authorization — use fetch stream with bearer token.
     const url = `${API_BASE}/api/runs/${encodeURIComponent(runId)}/stream`
-    const es = new EventSource(url, { withCredentials: false })
-
-    es.onmessage = (msg) => {
+    const ac = new AbortController()
+    ;(async () => {
       try {
-        const data = JSON.parse(msg.data) as RunEvent
-        handlers.onEvent(data)
+        const res = await fetch(url, {
+          headers: {
+            Accept: 'text/event-stream',
+            ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+          },
+          signal: ac.signal,
+        })
+        if (!res.ok || !res.body) {
+          throw new Error(`SSE HTTP ${res.status}`)
+        }
+        const reader = res.body.getReader()
+        const decoder = new TextDecoder()
+        let buffer = ''
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          buffer += decoder.decode(value, { stream: true })
+          const chunks = buffer.split('\n\n')
+          buffer = chunks.pop() || ''
+          for (const chunk of chunks) {
+            const lines = chunk.split('\n')
+            const eventLine = lines.find((l) => l.startsWith('event:'))
+            const dataLines = lines.filter((l) => l.startsWith('data:')).map((l) => l.slice(5).trim())
+            if (eventLine?.includes('done')) {
+              handlers.onDone?.()
+              return
+            }
+            if (!dataLines.length) continue
+            try {
+              const data = JSON.parse(dataLines.join('\n')) as RunEvent & { event?: string }
+              if (data.event === 'done') {
+                handlers.onDone?.()
+                return
+              }
+              if (data.id && data.node) handlers.onEvent(data)
+            } catch (err) {
+              handlers.onError?.(err instanceof Error ? err : new Error('Bad SSE payload'))
+            }
+          }
+        }
+        handlers.onDone?.()
       } catch (err) {
-        handlers.onError?.(err instanceof Error ? err : new Error('Bad SSE payload'))
+        if (ac.signal.aborted) return
+        handlers.onError?.(err instanceof Error ? err : new Error('SSE failed'))
+        handlers.onDone?.()
       }
-    }
-    es.addEventListener('done', () => {
-      handlers.onDone?.()
-      es.close()
-    })
-    es.onerror = () => {
-      es.close()
-      // Degrade to mock replay so the viewer still works offline
-      useMocks = true
-      const stop = api.streamRun(runId, handlers)
-      window.setTimeout(stop, 5000)
-    }
+    })()
 
-    return () => es.close()
+    return () => ac.abort()
   },
 
   async getAnalytics(): Promise<AnalyticsSummary> {
@@ -582,6 +633,38 @@ export const api = {
           settings: mockSettings,
           memory: [...mockMemory],
           message: 'Demo reset (mock).',
+        }
+      },
+    )
+  },
+
+  async toggleUpworkConnector(connect: boolean): Promise<{
+    ok: boolean
+    connected_accounts: SettingsState['connected_accounts']
+    marketplace_mode: string
+    message: string
+    how_live_works?: string
+  }> {
+    return withFallback(
+      () =>
+        request('/api/settings/connectors/upwork', {
+          method: 'POST',
+          body: { connect },
+        }),
+      async () => {
+        await delay(150)
+        const accounts = mockSettings.connected_accounts.map((a) =>
+          a.provider === 'upwork'
+            ? { ...a, status: connect ? 'connected' : 'not_connected' }
+            : a,
+        )
+        return {
+          ok: true,
+          connected_accounts: accounts,
+          marketplace_mode: connect ? 'upwork_demo' : 'gigsim',
+          message: connect ? 'Upwork demo connector on (mock).' : 'Upwork disconnected (mock).',
+          how_live_works:
+            'Live Upwork needs OAuth app credentials; demo mode never calls Upwork.',
         }
       },
     )

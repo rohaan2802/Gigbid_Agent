@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('login-first gate', () => {
-  test('cold start always shows login, never inbox', async ({ page }) => {
+test.describe('auth gate', () => {
+  test('invalid saved token still shows login', async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem('gigbid_token', 'fake-saved-session')
       sessionStorage.setItem('gigbid_token', 'fake-saved-session')
@@ -13,13 +13,21 @@ test.describe('login-first gate', () => {
   })
 
   test('deep links redirect to login when logged out', async ({ page }) => {
-    for (const path of ['/inbox', '/pipeline', '/messages', '/analytics', '/settings', '/jobs/x', '/studio/x']) {
+    for (const path of [
+      '/inbox',
+      '/pipeline',
+      '/messages',
+      '/analytics',
+      '/settings',
+      '/jobs/x',
+      '/studio/x',
+    ]) {
       await page.goto(path)
       await expect(page.getByTestId('login-form')).toBeVisible()
     }
   })
 
-  test('reload after visiting login still shows login form', async ({ page }) => {
+  test('reload after visiting login still shows login form when logged out', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByTestId('login-form')).toBeVisible()
     await page.reload()

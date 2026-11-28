@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import type { MarketplaceMode, PersonaId } from '../types'
 import { LoadingState } from '../components/LoadingState'
@@ -43,7 +43,7 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export function LoginPage() {
-  const { loading, login, register, completeOnboarding } = useAuth()
+  const { user, loading, login, register, completeOnboarding } = useAuth()
   const navigate = useNavigate()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState(DEMO_EMAIL)
@@ -68,7 +68,11 @@ export function LoginPage() {
     )
   }
 
-  // Stay on login until user explicitly signs in; handlers navigate to /inbox
+  // Already signed in (reload / browser back to /) → stay in app, not blank login shell
+  if (user?.onboarded) {
+    return <Navigate to="/inbox" replace />
+  }
+
   const showOnboarding = step === 'onboarding'
 
   async function onLogin(e: FormEvent) {
@@ -77,7 +81,7 @@ export function LoginPage() {
     setError(null)
     try {
       const next = await login(email.trim(), password)
-      if (next.onboarded) navigate('/inbox')
+      if (next.onboarded) navigate('/inbox', { replace: true })
       else setStep('onboarding')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
@@ -92,7 +96,7 @@ export function LoginPage() {
     setError(null)
     try {
       const next = await register(email.trim(), password, displayName.trim() || undefined)
-      if (next.onboarded) navigate('/inbox')
+      if (next.onboarded) navigate('/inbox', { replace: true })
       else setStep('onboarding')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed')
@@ -115,7 +119,7 @@ export function LoginPage() {
         weekly_connects_budget: connects,
         marketplace,
       })
-      navigate('/inbox')
+      navigate('/inbox', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Onboarding failed')
     } finally {
