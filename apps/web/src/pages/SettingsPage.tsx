@@ -98,8 +98,13 @@ export function SettingsPage() {
         const where = res.saved_to
           ? ` Saved on server at: ${res.saved_to}`
           : ''
+        const titles = (res.cases || [])
+          .slice(0, 4)
+          .map((c) => c.title)
+          .filter(Boolean)
+        const sample = titles.length ? ` Cases: ${titles.join(', ')}${(res.cases?.length || 0) > 4 ? '…' : ''}.` : ''
         setGithubMsg(
-          `Imported ${res.cases?.length ?? 0} case studies from @${res.github_login} (X3).${where}`,
+          `Imported ${res.cases?.length ?? 0} case studies from @${res.github_login} (X3).${where}${sample}`,
         )
       }
     } catch (err) {
