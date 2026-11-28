@@ -104,16 +104,16 @@ export function PipelinePage() {
         <EmptyState title="Pipeline is empty" detail="Approved proposals will land in Drafted." />
       ) : (
         <div
-          className="pipeline-board mt-6 flex w-full max-w-full gap-3 overflow-x-auto overscroll-x-contain pb-4 touch-pan-x"
-          style={{ WebkitOverflowScrolling: 'touch' }}
+          className="pipeline-board mt-6 flex w-full max-w-full gap-3 overflow-x-auto pb-6"
+          style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-x pan-y' }}
         >
           {stages.map((stage) => (
             <section
               key={stage}
               aria-label={`${stage}, ${byStage[stage].length} cards`}
-              className="pipeline-column w-[17rem] min-w-[17rem] max-w-[17rem] flex-none shrink-0 border border-[var(--color-line)] bg-[var(--color-surface-muted)]"
+              className="pipeline-column flex w-[17rem] min-w-[17rem] max-w-[17rem] flex-none shrink-0 flex-col border border-[var(--color-line)] bg-[var(--color-surface-muted)]"
             >
-              <h2 className="sticky top-0 z-[1] border-b border-[var(--color-line)] bg-[var(--color-surface-muted)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
+              <h2 className="shrink-0 border-b border-[var(--color-line)] bg-[var(--color-surface-muted)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--color-muted)]">
                 <span className="block truncate">
                   {stage}
                   <span className="ml-1 font-bold text-[var(--color-ink)]">
@@ -121,7 +121,7 @@ export function PipelinePage() {
                   </span>
                 </span>
               </h2>
-              <ul className="space-y-2 p-2">
+              <ul className="pipeline-column-list min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-y-contain p-2">
                 {byStage[stage].map((card, idx) => (
                   <li key={`${stage}-${card.id || card.job_id || idx}`}>
                     <Link

@@ -311,14 +311,17 @@
     margin: 0;
   }
 
-  /* Pipeline kanban: never let flex-grow squeeze columns on mobile back-nav */
+  /* Pipeline kanban: fixed column width + page/column vertical scroll */
   .pipeline-board {
     display: flex;
+    align-items: flex-start;
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
+    overflow-y: visible;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
+    /* Allow vertical page scroll while finger is on the board (do NOT use pan-x only) */
+    touch-action: pan-x pan-y;
   }
 
   .pipeline-column {
@@ -326,6 +329,19 @@
     width: 17rem;
     min-width: 17rem;
     max-width: 17rem;
+    max-height: min(70dvh, 36rem);
+  }
+
+  .pipeline-column-list {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
+
+  @media (min-width: 768px) {
+    .pipeline-column {
+      max-height: min(75vh, 42rem);
+    }
   }
 
   .back-to-top {
