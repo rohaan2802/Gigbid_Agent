@@ -18,4 +18,11 @@ jobs:
       - name: Guard secrets not committed
         run: |
           test ! -f .env
-          ! grep -RIn --exclude-dir=.git --exclude-dir=.venv --exclude='*.md' 'OPENROUTER_API_KEY=sk-' . || (echo 'secret-like key found' && exit 1)
+          # Exclude workflow itself (contains the search needle) and docs/examples
+          if grep -RIn --exclude-dir=.git --exclude-dir=.venv --exclude-dir=.github \
+              --exclude='*.md' --exclude='*.example' --exclude='ci.yml' \
+              -E 'OPENROUTER_API_KEY[[:space:]]*=[[:space:]]*sk-' . ; then
+            echo 'secret-like key found'
+            exit 1
+          fi
+          echo 'secret guard ok'
