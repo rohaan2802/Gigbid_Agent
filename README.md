@@ -9,6 +9,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://github.com/rohaan2802/Gigbid_Agent)
 [![React](https://img.shields.io/badge/React-Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://github.com/rohaan2802/Gigbid_Agent)
 [![MCP](https://img.shields.io/badge/MCP-X3%20Portfolio-0f766e?style=for-the-badge)](https://github.com/rohaan2802/Gigbid_Agent)
+[![M8ven Score](https://m8ven.ai/badge/mcp/rohaan2802/gigbid_agent)](https://m8ven.ai/mcp/rohaan2802/gigbid_agent?s=readme)
 [![Live App](https://img.shields.io/badge/Live-App%20(Render)-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://gigbid-agent.onrender.com)
 [![Docker](https://img.shields.io/badge/Docker-Render-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/rohaan2802/Gigbid_Agent)
 [![Demo Video](https://img.shields.io/badge/Demo-Video-b91c1c?style=for-the-badge)](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1)
@@ -25,9 +26,25 @@
 | Live app (Render) | [https://gigbid-agent.onrender.com](https://gigbid-agent.onrender.com) |
 | Repository | [https://github.com/rohaan2802/Gigbid_Agent](https://github.com/rohaan2802/Gigbid_Agent) |
 | GitHub Pages (this README site) | [https://rohaan2802.github.io/Gigbid_Agent/](https://rohaan2802.github.io/Gigbid_Agent/) |
+| M8ven MCP listing | [https://m8ven.ai/mcp/rohaan2802/gigbid_agent](https://m8ven.ai/mcp/rohaan2802/gigbid_agent) |
 | Demo video (release) | [https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1) |
 
-> **Cold start:** Render free tier may sleep. First open can take ~30–60s; then login → Inbox.
+## M8ven Trust Index
+
+Gigbid_Agent is listed on the [M8ven Trust Index](https://m8ven.ai/mcp/rohaan2802/gigbid_agent) as an MCP server from `rohaan2802/Gigbid_Agent`.
+
+| M8ven detail | Current listing information |
+|-------------|-----------------------------|
+| Grade / status | **C · Emerging** |
+| Publisher | **Verified Publisher** (`rohaan2802`) |
+| Verification | **Code Verified** and **Live Monitored**; M8ven reports re-checking connected repositories on each push |
+| Source snapshot | 151 code files at commit `2b88fab` on 29 Nov 2026 |
+| Tools | 13 declared MCP tools across marketplace, portfolio, and workspace servers |
+| Key findings | 3 `GIGSIM_API_TOKEN` flows could not be matched to a confirmed destination; 4 runtime credentials are read: `GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_API_TOKEN`, and `GEMINI_API_KEY` |
+| Improvement notes | Add all four explicit annotations to all 13 tools, add a `LICENSE`, and expand tool test coverage beyond 2 of 13 tools |
+
+The badge is the official live M8ven Score badge and updates from the public listing. Publisher verification, GitHub monitoring, and any account actions remain controlled by the publisher on M8ven.
+
 
 ---
 

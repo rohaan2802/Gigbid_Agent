@@ -108,6 +108,13 @@ code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono
 .hero p.lead{font-size:1.2rem;color:var(--muted);max-width:780px;margin:0 0 22px}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
 .badges img{height:28px;width:auto;border-radius:4px}
+.badges .m8ven-badge{margin-left:12px;padding-left:12px;border-left:1px solid var(--border)}
+.m8ven-details{margin-top:22px}
+.m8ven-note{display:block;width:100%;max-width:none;margin:0;padding-top:20px}
+.m8ven-report{display:block;margin-top:4px}
+.m8ven-details h3{margin-top:8px}
+.m8ven-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.m8ven-meta p{margin:8px 0}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s,border-color .2s}
 .btn svg{width:18px;height:18px}
@@ -239,6 +246,7 @@ section h2{font-size:clamp(1.4rem,1rem + 2vw,2.6rem)}
 .hero p.lead{font-size:clamp(1.02rem,.95rem + .4vw,1.35rem)}
 @media (max-width:420px){.btn{width:100%;justify-content:center}.hero .cta,.hero .actions{flex-direction:column}.brand{font-size:.95rem}.card{padding:16px}}
 @media (max-width:340px){.brand span:not(.brand-logo){display:none}.badges img{max-width:100%}}
+@media (max-width:640px){.badges .m8ven-badge{margin-left:0;padding-left:0;border-left:0}.m8ven-meta{grid-template-columns:1fr}}
 @media (orientation:landscape) and (max-height:500px){.nav-inner{height:56px}@media (max-width:900px){.nav-links{top:56px;height:calc(100dvh - 56px);max-height:calc(100dvh - 56px)}}.hero{padding-top:28px;padding-bottom:28px}}
 @media (hover:none){.card:hover,.shot:hover,.btn-primary:hover,.btn-ghost:hover{transform:none;box-shadow:var(--shadow)}.shot:hover img{transform:none}.nav-links a:hover{background:transparent;color:var(--muted)}.btn-ghost:hover{border-color:var(--border);color:var(--text)}}
 @media (max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
