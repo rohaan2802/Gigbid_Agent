@@ -41,9 +41,11 @@ Gigbid_Agent is listed on the [M8ven Trust Index](https://m8ven.ai/mcp/rohaan280
 | Source snapshot | 151 code files at commit `2b88fab` on 29 Nov 2026 |
 | Tools | 13 declared MCP tools across marketplace, portfolio, and workspace servers |
 | Key findings | 3 `GIGSIM_API_TOKEN` flows could not be matched to a confirmed destination; 4 runtime credentials are read: `GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_API_TOKEN`, and `GEMINI_API_KEY` |
-| Improvement notes | Add all four explicit annotations to all 13 tools, add a `LICENSE`, and expand tool test coverage beyond 2 of 13 tools |
+| Improvement notes | Addressed locally: all 13 tools now declare four explicit annotations, an MIT `LICENSE` is present, and metadata coverage is tested; M8ven will reflect this after its next repository scan |
 
 The badge is the official live M8ven Score badge and updates from the public listing. Publisher verification, GitHub monitoring, and any account actions remain controlled by the publisher on M8ven.
+
+The `GIGSIM_API_TOKEN` is a demo bearer token used only for the configured GigSim endpoint. Deployment secrets such as GitHub and Gemini tokens remain environment-only and must not be committed.
 
 
 ---

@@ -9,25 +9,25 @@ from mcp_servers.portfolio import handlers
 mcp = FastMCP("gigbid-portfolio")
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})
 async def search_evidence(requirement: str, k: int = 5, persona: str = "ai_ml_engineer") -> dict:
     """Search portfolio evidence for a job requirement."""
     return await handlers.search_evidence(requirement, k=k, filters={"persona": persona})
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})
 async def get_case_study(case_id: str, persona: str = "ai_ml_engineer") -> dict:
     """Fetch a full case study by id."""
     return await handlers.get_case_study(case_id, persona=persona)
 
 
-@mcp.tool(annotations={"readOnlyHint": True, "idempotentHint": True})
+@mcp.tool(annotations={"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False})
 async def list_skills(persona: str = "ai_ml_engineer") -> dict:
     """List skills covered by the persona corpus."""
     return await handlers.list_skills(persona=persona)
 
 
-@mcp.tool(annotations={"readOnlyHint": False, "idempotentHint": False})
+@mcp.tool(annotations={"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True})
 async def github_to_case_studies(github_login: str, max_repos: int = 8) -> dict:
     """X3: turn a GitHub account's public repos into case-study drafts."""
     return await handlers.github_to_case_studies(github_login, max_repos=max_repos)
