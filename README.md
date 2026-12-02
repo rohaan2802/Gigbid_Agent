@@ -25,7 +25,7 @@
 |------|------|
 | Live app (Render) | [https://gigbid-agent.onrender.com](https://gigbid-agent.onrender.com) |
 | Repository | [https://github.com/rohaan2802/Gigbid_Agent](https://github.com/rohaan2802/Gigbid_Agent) |
-| GitHub Pages (this README site) | [https://rohaan2802.github.io/Gigbid_Agent/](https://rohaan2802.github.io/Gigbid_Agent/) |
+| GitHub Pages | [https://rohaan2802.github.io/Gigbid_Agent/](https://rohaan2802.github.io/Gigbid_Agent/) |
 | M8ven MCP listing | [https://m8ven.ai/mcp/rohaan2802/gigbid_agent](https://m8ven.ai/mcp/rohaan2802/gigbid_agent) |
 | Demo video (release) | [https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1](https://github.com/rohaan2802/Gigbid_Agent/releases/tag/demo-video-v1) |
 
